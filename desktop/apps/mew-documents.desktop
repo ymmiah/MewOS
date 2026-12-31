@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Document Studio
+Comment=Documents by Mewlith
+Exec=/usr/local/bin/mewos-coming Document-Studio
+Icon=mewos-cat
+Terminal=false
+Categories=Office;

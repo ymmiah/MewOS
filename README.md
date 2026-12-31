@@ -84,3 +84,12 @@ AGPL-3.0-only. See `LICENSE`.
 - Report a bug: https://mewlith.com/mewos/report-a-bug
 
 Placeholder links until the pages are live.
+
+## Mew Combined desktop (VM)
+After branding: `bash vm-desktop.sh`, then log out/in. Top menu bar
+with cat launcher, clock, AutoMoto; floating dock with Files, MewPaw,
+Mew Media Player, Document Studio, Developer Studio, AutoMoto,
+Settings, Trash; Midnight colours, large text, our wallpaper.
+AutoMoto shows real Mewlith Centre status; chat model comes with
+Mewlith Core and is labelled honestly. Modules not installed yet
+show a plain coming message — nothing faked.
