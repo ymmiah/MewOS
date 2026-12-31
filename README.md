@@ -43,6 +43,9 @@ alone, never the whole system for one feature.
 - `screens/` — labelled prototype screens, not a running system.
 - `vm-install.sh` — install the centre and Media module inside
   the v0 VM and prove health, update-alone and rollback.
+- `vm-branding.sh` — apply MewOS branding inside the v0 VM:
+  boot splash, login screen, wallpaper, startup sound, computer
+  name, stock desktop icons removed. Exact pass/fail counts.
 
 Modules include AutoMoto, MewPaw browser, Mew Media Player
 (https://github.com/ymmiah/MewMedia), Document Studio,
@@ -62,6 +65,13 @@ bash vm-install.sh
 The script installs the centre to `/opt/mewlith`, installs the
 Media module from the signed registry, and prints exact health,
 update and rollback results. It is safe to run again.
+
+Then apply our branding and reboot:
+
+```bash
+bash vm-branding.sh
+sudo reboot
+```
 
 ## Licence
 
