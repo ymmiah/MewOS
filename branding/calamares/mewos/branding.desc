@@ -1,0 +1,51 @@
+# MewOS Calamares branding — own artwork and words.
+# Every user-facing name and link below is MewOS/Mewlith.
+# No base-system name, logo, donate, support or bug link ships
+# in user-facing installer screens; base credits live in
+# About/licences only.
+componentName: mewos
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: fullscreen
+windowSize: 1200,800
+windowPlacement: center
+sidebar: widget
+navigation: widget
+
+strings:
+    # Window title, sidebar heading, welcome text, partitioner
+    # and bootloader menu all read from these names.
+    productName: MewOS
+    shortProductName: MewOS
+    version: 0.1
+    shortVersion: 0.1
+    versionedName: MewOS 0.1
+    shortVersionedName: MewOS 0.1
+    bootloaderEntryName: MewOS
+    # Welcome-screen link buttons. Placeholder Mewlith URLs
+    # until the real pages exist; never base-system links.
+    # An empty URL hides its button entirely.
+    productUrl: https://mewlith.com/mewos
+    supportUrl: https://mewlith.com/mewos/support
+    knownIssuesUrl: https://mewlith.com/mewos/report-a-bug
+    releaseNotesUrl: https://mewlith.com/mewos/releases
+    donateUrl: https://mewlith.com/support-mewlith
+
+images:
+    # productLogo: top of sidebar. productIcon: window icon.
+    # productWelcome/productBanner: welcome screen artwork.
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "wordmark.png"
+    productBanner: "wordmark.png"
+    productWallpaper: "wallpaper.jpg"
+
+slideshow: "show.qml"
+slideshowAPI: 2
+
+style:
+    sidebarBackground: "#0D1117"
+    sidebarText: "#F3F4F6"
+    sidebarTextSelect: "#FFFFFF"
+    sidebarTextCurrent: "#C4B5FD"
+    sidebarBackgroundCurrent: "#8B5CF6"

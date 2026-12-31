@@ -1,0 +1,33 @@
+{
+  "entries": [
+    {
+      "centre_version_needed": ">=0.1.0,<1.0.0",
+      "channel": "preview",
+      "entry_point": "mew-media-player",
+      "health_check": [
+        "python",
+        "-m",
+        "mew_media_player.manifest",
+        "--health-check"
+      ],
+      "licence": "AGPL-3.0-only",
+      "module": "media",
+      "name": "Mew Media Player",
+      "package": "packages/mew-media-0.1.0.tar.gz",
+      "repo": "https://github.com/ymmiah/MewMedia",
+      "rollback_version": null,
+      "sha256": "67c34a336a848cad2cc4cabc30276306cde28707927b1a5827978fa7e5f7ddd8",
+      "size_bytes": 32276,
+      "systems": [
+        "mewos",
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "version": "0.1.0"
+    }
+  ],
+  "generated_for": "prototype",
+  "registry": "Mewlith module registry",
+  "schema_version": 1
+}

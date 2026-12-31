@@ -1,0 +1,7 @@
+/* MewOS installer colours — Midnight Line */
+QWidget { background: #0D1117; color: #F3F4F6; font-size: 17px; }
+QPushButton { background: #8B5CF6; color: white; border-radius: 18px; padding: 12px 28px; font-weight: bold; }
+QPushButton:disabled { background: #374151; color: #9CA3AF; }
+QLineEdit, QComboBox { background: #141926; border: 2px solid #8B5CF6; border-radius: 14px; padding: 10px; }
+QProgressBar { border-radius: 8px; background: #1F2937; }
+QProgressBar::chunk { background: #8B5CF6; border-radius: 8px; }

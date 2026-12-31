@@ -1,0 +1,21 @@
+#!/bin/sh
+# MewOS startup sound player — reads the user's choice from
+# ~/.config/mewos/sound.conf (enabled, variant, volume).
+# Plays once at login; silent and harmless if audio is unavailable.
+CONF="$HOME/.config/mewos/sound.conf"
+ENABLED=1; VARIANT=mew-chime; VOLUME=80
+[ -f "$CONF" ] && . "$CONF"
+[ "$ENABLED" = "1" ] || exit 0
+case "$VARIANT" in
+  soft-paw)    FILE=/usr/share/sounds/mewos/stereo/mewos-startup-soft-paw.ogg ;;
+  violet-rise) FILE=/usr/share/sounds/mewos/stereo/mewos-startup-violet-rise.ogg ;;
+  *)           FILE=/usr/share/sounds/mewos/stereo/mewos-startup.ogg ;;
+esac
+[ -f "$FILE" ] || exit 0
+# canberra-gtk-play honours the sound theme; paplay/ffmpeg fallbacks.
+if command -v canberra-gtk-play >/dev/null 2>&1; then
+  exec canberra-gtk-play -f "$FILE" --volume="$(awk "BEGIN{print $VOLUME/100}")" 2>/dev/null
+elif command -v paplay >/dev/null 2>&1; then
+  exec paplay --volume=$((VOLUME * 655)) "$FILE" 2>/dev/null
+fi
+exit 0

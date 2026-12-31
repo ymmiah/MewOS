@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "pack_id": "mewos-installing-page",
+  "version": "0.1.0",
+  "channel": "preview",
+  "source_repo": "https://github.com/ymmiah/MewOS",
+  "slides": [
+    {
+      "id": "welcome",
+      "title": "Welcome to MewOS",
+      "text": "Installing MewOS by Mewlith. Everything here is ours: our programs, our design, our assistant.",
+      "media": "media/cat-installing.webp",
+      "media_type": "animation",
+      "duration_seconds": 7,
+      "module": "centre",
+      "sha256": "3d5affceb913c1fcab55693b374233fb3cd9e6acafb3ee753a2dce4d6a98bbe8",
+      "bytes": 201290
+    },
+    {
+      "id": "automoto",
+      "title": "AutoMoto built in",
+      "text": "Your assistant lives inside MewOS. Ask by voice or typing to edit, build and organise. You approve anything that sends, pays or deletes.",
+      "media": "media/automoto.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "centre",
+      "sha256": "909f5ee16aaa0945322e91d8db258508f6b177fee5c3db9ef997a7b96ad30672",
+      "bytes": 157219
+    },
+    {
+      "id": "mewpaw",
+      "title": "MewPaw browser",
+      "text": "Browse safe. Stay private. Our own browser, with tracking protection you can see and control.",
+      "media": "media/mewpaw.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "mewpaw",
+      "sha256": "b407112c22378a4d7d82046186d84289ef79fea4e7d5c946a76ab58d91975256",
+      "bytes": 138853
+    },
+    {
+      "id": "media",
+      "title": "Mew Media Player",
+      "text": "Films and music our way: big subtitles, playlists, speed control and player packs you can customise.",
+      "media": "media/media.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "media",
+      "sha256": "fc5df0965c92f7ae6aa4872d769d683fa63e4d6f47e9ea2959a01047b451c6dd",
+      "bytes": 159368
+    },
+    {
+      "id": "documents",
+      "title": "Document Studio",
+      "text": "Documents, spreadsheets and slides in one place, with AutoMoto editing beside you and undo always ready.",
+      "media": "media/documents.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "documents",
+      "sha256": "dfa497abf49c131d0e880f5536e2c4daeb67f7cb8eaa645e1c56cf4bb7e04238",
+      "bytes": 117182
+    },
+    {
+      "id": "developer",
+      "title": "Developer Studio",
+      "text": "Build apps and websites with AutoMoto, proven by real tests with exact pass and fail counts.",
+      "media": "media/developer.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "developer",
+      "sha256": "cbd88c2565f497e98bb510bf89f83719ac17a0835b262926425f2be4760ebc8c",
+      "bytes": 106440
+    },
+    {
+      "id": "backup",
+      "title": "Backup to your cloud",
+      "text": "Your files, encrypted on your device, backed up to your own OneDrive or Google Drive. Your cloud, your key.",
+      "media": "media/backup.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "backup",
+      "sha256": "1e0b49d65fd8c6701f22bdee785239616c35d7066b0bc2c6f912fed49a79bda0",
+      "bytes": 108471
+    },
+    {
+      "id": "apps",
+      "title": "Your apps side by side",
+      "text": "Linux and Windows apps, and many Mac apps in preview, on one desktop. We only claim what we have proven, and we say plainly when something cannot run yet.",
+      "media": "media/apps.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "app-router",
+      "sha256": "7a2d043d8a9e6a2fa4ae732af2105bd7d826e58008a6d906f540f27806c420cd",
+      "bytes": 118504
+    },
+    {
+      "id": "updates",
+      "title": "Updates that respect you",
+      "text": "Each part updates on its own, at the same time on every system. No forced restarts, and rollback if anything fails its health check.",
+      "media": "media/updates.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "centre",
+      "sha256": "0beae7b493f4b9b5321f6e850482441ca4364c78d3376bec08f6f45c18de10fc",
+      "bytes": 111402
+    },
+    {
+      "id": "yours",
+      "title": "Make it yours",
+      "text": "Mew Combined layout by default, Windows-like or Mac-like if you prefer. Midnight Line icons in use, other packs one tap away.",
+      "media": "media/yours.jpg",
+      "media_type": "image",
+      "duration_seconds": 7,
+      "module": "shell",
+      "sha256": "8b05fb4d4d36bb729cfd69889af2897ff769a251de9c07131034582dd8980366",
+      "bytes": 126903
+    }
+  ]
+}

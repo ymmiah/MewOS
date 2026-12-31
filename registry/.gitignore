@@ -1,0 +1,5 @@
+__pycache__/
+.pytest_cache/
+*.sign-tmp
+*.verify-tmp
+*.data-tmp

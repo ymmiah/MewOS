@@ -1,0 +1,7 @@
+[Sound Theme]
+Name=MewOS
+Comment=MewOS startup, login and shutdown sounds by Mewlith
+Directories=stereo
+
+[stereo]
+OutputProfile=stereo

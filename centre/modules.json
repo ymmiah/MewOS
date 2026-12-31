@@ -1,0 +1,26 @@
+{
+  "system": "MewOS",
+  "version": "1.0",
+  "mewlith_core": "5.8.0",
+  "update_rule": "Each module updates on its own. Updating one module never touches the others or the base system.",
+  "central_services": [
+    {"id":"design-system","name":"Central Design System","owns":"themes, icons, dock, tokens, layouts","version":"1.0.0"},
+    {"id":"update-engine","name":"Update Engine","owns":"signed module updates, rollback, channels","version":"1.0.0"},
+    {"id":"permissions","name":"Permissions and Identity","owns":"mic, screen, folders, approvals, activity log","version":"1.0.0"},
+    {"id":"storage","name":"Storage and Files Service","owns":"files, search, backup, export","version":"1.0.0"},
+    {"id":"notifications","name":"Notifications","owns":"alerts, approval cards, progress","version":"1.0.0"}
+  ],
+  "modules": [
+    {"id":"shell","name":"Shell and Dock","version":"1.0.0","updates_alone":true},
+    {"id":"icons-themes","name":"Icons and Themes","version":"1.0.0","packs":["Midnight Line (in use)","Violet Glass","Mono Paw"],"updates_alone":true},
+    {"id":"automoto-core","name":"AutoMoto Core","version":"5.8.0","updates_alone":true},
+    {"id":"document-studio","name":"Document Studio","version":"1.0.0","updates_alone":true},
+    {"id":"developer-studio","name":"Developer Studio","version":"1.0.0","updates_alone":true},
+    {"id":"mewpaw","name":"MewPaw Browser","version":"1.0.0","updates_alone":true},
+    {"id":"app-router","name":"App Router","version":"1.0.0","routes":["native","windows","mac-preview","android"],"updates_alone":true},
+    {"id":"media","name":"Video and Music","version":"1.0.0","updates_alone":true},
+    {"id":"files-settings","name":"Files and Settings","version":"1.0.0","updates_alone":true},
+    {"id":"base-system","name":"Base System","version":"1.0.0","updates_alone":true,"note":"Atomic image, rollback, rarely changes"}
+  ],
+  "future_features": "New features arrive as new modules or module updates through the same central registry. No whole-OS rebuild."
+}

@@ -1,0 +1,80 @@
+# MewOS Plymouth theme — own code. Animated blinking cat, progress bar, password prompt.
+Window.SetBackgroundTopColor(0.05, 0.07, 0.09);
+Window.SetBackgroundBottomColor(0.05, 0.07, 0.09);
+cx = Window.GetWidth() / 2;
+cy = Window.GetHeight() / 2;
+
+cat_open = Image("cat-open.png");
+cat_blink = Image("cat-blink.png");
+cat = Sprite(cat_open);
+cat.SetX(cx - cat_open.GetWidth() / 2);
+
+word = Image("wordmark.png");
+word_sprite = Sprite(word);
+word_sprite.SetX(cx - word.GetWidth() / 2);
+word_sprite.SetY(cy + 40);
+
+# progress bar: background track + violet fill, redrawn by scale
+bar_w = 520; bar_h = 10;
+track = Image(bar_w, bar_h);
+# fill via a 1px violet image scaled horizontally
+fill_img = Image("fill.png");
+fill = Sprite(fill_img);
+fill.SetY(cy + 260);
+track_sprite = Sprite(Image("track.png"));
+track_sprite.SetX(cx - bar_w / 2);
+track_sprite.SetY(cy + 260);
+fill.SetX(cx - bar_w / 2);
+
+dots = [];
+for (i = 0; i < 3; i++) {
+    d = Sprite(Image("dot.png"));
+    d.SetX(cx - 44 + i * 36);
+    d.SetY(cy + 300);
+    dots[i] = d;
+}
+
+status = Sprite();
+status.SetX(cx);
+status.SetY(cy + 360);
+
+fun refresh() {
+    t = Plymouth.GetBootTime();
+    # blink every ~3s for 0.18s; gentle bob
+    phase = t - Math.Int(t / 3) * 3;
+    if (phase < 0.18) cat.SetImage(cat_blink); else cat.SetImage(cat_open);
+    cat.SetY(cy - 330 + Math.Sin(t * 2) * 6);
+    for (i = 0; i < 3; i++) {
+        a = 0.25 + 0.75 * Math.Abs(Math.Sin(t * 2.4 - i * 0.7));
+        dots[i].SetOpacity(a);
+    }
+}
+Plymouth.SetRefreshFunction(refresh);
+
+fun progress(duration, fraction) {
+    fill.SetScale(Math.Max(0.001, fraction), 1);
+}
+Plymouth.SetBootProgressFunction(progress);
+
+fun message(text) {
+    img = Image.Text(text, 0.95, 0.96, 0.98, 1, "Sans 20");
+    status.SetImage(img);
+    status.SetX(cx - img.GetWidth() / 2);
+}
+Plymouth.SetMessageFunction(message);
+
+# password prompt (disk unlock)
+prompt = Sprite(); entry = Sprite();
+fun display_password(prompt_text, bullets) {
+    img = Image.Text(prompt_text, 0.95, 0.96, 0.98, 1, "Sans 22");
+    prompt.SetImage(img);
+    prompt.SetX(cx - img.GetWidth() / 2);
+    prompt.SetY(cy + 400);
+    dots_text = "";
+    for (i = 0; i < bullets; i++) dots_text += "●";
+    e = Image.Text(dots_text, 0.65, 0.55, 0.98, 1, "Sans 26");
+    entry.SetImage(e);
+    entry.SetX(cx - e.GetWidth() / 2);
+    entry.SetY(cy + 450);
+}
+Plymouth.SetDisplayPasswordFunction(display_password);

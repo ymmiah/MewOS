@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MewOS
+Description=MewOS by Mewlith boot splash — animated cat, violet progress
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mewos
+ScriptFile=/usr/share/plymouth/themes/mewos/mewos.script

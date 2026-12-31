@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MewOS Startup Sound
+Comment=Plays the MewOS startup chime once at login
+Exec=/usr/local/bin/mewos-play-startup-sound
+Icon=mewos
+Terminal=false
+X-KDE-autostart-after=panel
+X-GNOME-Autostart-enabled=true

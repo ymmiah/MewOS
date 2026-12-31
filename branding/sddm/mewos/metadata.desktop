@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=MewOS
+Description=MewOS by Mewlith login — Midnight Line, large text
+Author=Mewlith
+License=AGPL-3.0-only
+Type=sddm-theme
+Version=0.1
+MainScript=Main.qml
+ConfigFile=theme.conf
