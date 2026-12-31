@@ -64,24 +64,28 @@ if need_files "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
      && sudo cp "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
                 "$PLY_SRC"/*.png /usr/share/plymouth/themes/mewos/; then
     pass "Boot splash files installed (Plymouth: mewos)"
-    if command -v plymouth-set-default-theme >/dev/null 2>&1; then
-      if sudo plymouth-set-default-theme mewos; then
-        pass "Boot splash set as default theme"
-      else
-        fail "Boot splash could not be set as default theme"
-      fi
+    # Register with update-alternatives first (Ubuntu route), then set
+    # default with -R so the boot image is rebuilt in the same step.
+    # Without registration, plymouth-set-default-theme can leave the
+    # stock theme selected and the old logo still shows at boot.
+    sudo update-alternatives --install /usr/share/plymouth/themes/default.plymouth \
+        default.plymouth /usr/share/plymouth/themes/mewos/mewos.plymouth 200 >/dev/null 2>&1 || true
+    sudo update-alternatives --set default.plymouth \
+        /usr/share/plymouth/themes/mewos/mewos.plymouth >/dev/null 2>&1 || true
+    echo "Rebuilding boot image with MewOS splash, this takes a moment..."
+    if command -v plymouth-set-default-theme >/dev/null 2>&1 \
+       && sudo plymouth-set-default-theme -R mewos; then
+      pass "Boot splash set as default and boot image rebuilt (-R)"
+    elif sudo update-initramfs -u -k all; then
+      pass "Boot image rebuilt with MewOS splash (alternatives route)"
     else
-      fail "plymouth-set-default-theme not found on this system"
+      fail "Boot splash could not be set / boot image rebuild failed"
     fi
-    if command -v update-initramfs >/dev/null 2>&1; then
-      echo "Rebuilding boot image (update-initramfs), this takes a moment..."
-      if sudo update-initramfs -u; then
-        pass "Boot image rebuilt with MewOS splash"
-      else
-        fail "Boot image rebuild (update-initramfs) failed"
-      fi
+    CURRENT_THEME="$(plymouth-set-default-theme 2>/dev/null || true)"
+    if [ "$CURRENT_THEME" = "mewos" ]; then
+      pass "Verified: default boot theme is mewos"
     else
-      fail "update-initramfs not found on this system"
+      fail "Verified default boot theme is '${CURRENT_THEME:-unknown}', not mewos"
     fi
   else
     fail "Boot splash files could not be copied"
