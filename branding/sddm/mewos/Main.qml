@@ -1,13 +1,19 @@
 // MewOS SDDM login theme — own code, Midnight Line, large text.
-import QtQuick 2.15
-import QtQuick.Controls 2.15
-import SddmComponents 2.0
+// Qt6 / Plasma 6 compatible: unversioned imports, no SddmComponents.
+import QtQuick
+import QtQuick.Controls
 
 Rectangle {
     id: root
     width: 1920; height: 1080
     color: "#0D1117"
-    property int sessionIndex: sessionModel.lastIndex
+    property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel)
+                               ? sessionModel.lastIndex : 0
+
+    function doLogin() {
+        if (typeof sddm !== "undefined" && sddm)
+            sddm.login(userField.text, passwordField.text, root.sessionIndex)
+    }
 
     Image {
         anchors.fill: parent
@@ -45,10 +51,11 @@ Rectangle {
             id: userField
             width: parent.width; height: 72
             placeholderText: "User name"
-            text: userModel.lastUser
+            text: (typeof userModel !== "undefined" && userModel && userModel.lastUser)
+                  ? userModel.lastUser : ""
             font.pixelSize: 28; color: "#F3F4F6"
             background: Rectangle { radius: 20; color: "#141926"; border.color: "#8B5CF6"; border.width: 2 }
-            Keys.onReturnPressed: passwordField.focus = true
+            Keys.onReturnPressed: passwordField.forceActiveFocus()
         }
         TextField {
             id: passwordField
@@ -57,7 +64,7 @@ Rectangle {
             echoMode: TextInput.Password
             font.pixelSize: 28; color: "#F3F4F6"
             background: Rectangle { radius: 20; color: "#141926"; border.color: "#8B5CF6"; border.width: 2 }
-            Keys.onReturnPressed: sddm.login(userField.text, passwordField.text, root.sessionIndex)
+            Keys.onReturnPressed: root.doLogin()
         }
         Button {
             width: parent.width; height: 76
@@ -66,7 +73,7 @@ Rectangle {
             background: Rectangle { radius: 38; color: "#8B5CF6" }
             contentItem: Text { text: parent.text; color: "white"; font: parent.font
                                 horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-            onClicked: sddm.login(userField.text, passwordField.text, root.sessionIndex)
+            onClicked: root.doLogin()
         }
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
@@ -74,13 +81,20 @@ Rectangle {
             ComboBox {
                 id: sessionBox
                 width: 300; height: 60
-                model: sessionModel; textRole: "name"
-                currentIndex: sessionModel.lastIndex
+                model: (typeof sessionModel !== "undefined") ? sessionModel : null
+                textRole: "name"
+                currentIndex: root.sessionIndex
                 font.pixelSize: 24
                 onCurrentIndexChanged: root.sessionIndex = currentIndex
             }
-            Button { text: "Restart"; height: 60; font.pixelSize: 24; onClicked: sddm.reboot() }
-            Button { text: "Shut down"; height: 60; font.pixelSize: 24; onClicked: sddm.powerOff() }
+            Button {
+                text: "Restart"; height: 60; font.pixelSize: 24
+                onClicked: { if (typeof sddm !== "undefined" && sddm) sddm.reboot() }
+            }
+            Button {
+                text: "Shut down"; height: 60; font.pixelSize: 24
+                onClicked: { if (typeof sddm !== "undefined" && sddm) sddm.powerOff() }
+            }
         }
         Text {
             id: errorText; color: "#FCA5A5"; font.pixelSize: 24
@@ -94,8 +108,12 @@ Rectangle {
         color: "#F3F4F6"; opacity: 0.75; font.pixelSize: 24
     }
     Connections {
-        target: sddm
-        function onLoginFailed() { errorText.text = "Login failed. Check the password and try again."; passwordField.text = "" }
+        target: (typeof sddm !== "undefined") ? sddm : null
+        function onLoginFailed() {
+            errorText.text = "Login failed. Check the password and try again."
+            passwordField.text = ""
+            passwordField.forceActiveFocus()
+        }
     }
-    Component.onCompleted: passwordField.focus = true
+    Component.onCompleted: passwordField.forceActiveFocus()
 }
