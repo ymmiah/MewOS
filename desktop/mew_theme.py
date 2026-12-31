@@ -132,8 +132,14 @@ def stylesheet(theme=None):
     QLabel#dim {{ color:{t['dim']}; }}
     QHeaderView::section {{ background:{t['surface2']}; color:{t['text']};
         border:none; padding:10px; }}
-    QScrollBar:vertical {{ background:{t['surface']}; width:14px; }}
-    QScrollBar::handle:vertical {{ background:{t['accent']}; border-radius:7px; }}
+    QScrollBar:vertical {{ background:transparent; width:6px; margin:4px 2px; }}
+    QScrollBar::handle:vertical {{ background:{t['border']}; border-radius:3px; min-height:32px; }}
+    QScrollBar::handle:vertical:hover {{ background:{t['accent']}; }}
+    QScrollBar:horizontal {{ background:transparent; height:6px; margin:2px 4px; }}
+    QScrollBar::handle:horizontal {{ background:{t['border']}; border-radius:3px; min-width:32px; }}
+    QScrollBar::handle:horizontal:hover {{ background:{t['accent']}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ width:0; height:0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background:transparent; }}
     """
 
 

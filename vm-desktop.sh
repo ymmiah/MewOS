@@ -136,6 +136,16 @@ for f in "$HOME/Desktop/"*.desktop; do
   if grep -qiE '^Name=.*(HOW-TO|Kubuntu|Ubuntu)' "$f"; then rm -f "$f"; fi
 done
 pass "Desktop cleaned, Welcome + AutoMoto shortcuts placed"
+# Stock welcome (orange W) off — ours is mew-welcome with mew-welcome icon
+mkdir -p "$HOME/.config/autostart"
+for w in org.kde.plasma-welcome plasma-welcome; do
+  printf '[Desktop Entry]\nType=Application\nName=Welcome\nHidden=true\n' > "$HOME/.config/autostart/$w.desktop"
+done
+pkill -f plasma-welcome >/dev/null 2>&1 || true
+# Terminal not pinned in dock/top/menu favourites
+APPLETS="$HOME/.config/plasma-org.kde.plasma.desktop-appletsrc"
+[ -f "$APPLETS" ] && sed -i -E 's#(applications:)?(org\.kde\.)?konsole\.desktop,?##g; s#,(applications:)?(org\.kde\.)?konsole\.desktop##g' "$APPLETS" || true
+pass "Stock welcome off, terminal unpinned (Welcome icon: mew-welcome)"
 
 # Wallpaper
 if [ -f /usr/share/wallpapers/MewOS/mewos-wallpaper-violet.jpg ]; then

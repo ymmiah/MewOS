@@ -114,7 +114,7 @@ def places():
 def main(argv):
     try:
         from PySide6.QtCore import QFileSystemWatcher, Qt, QTimer
-        from PySide6.QtGui import QAction, QKeySequence, QShortcut
+        from PySide6.QtGui import QAction, QIcon, QKeySequence, QShortcut
         from PySide6.QtWidgets import (QApplication, QHBoxLayout, QInputDialog,
                                        QLabel, QLineEdit, QListWidget,
                                        QListWidgetItem, QMainWindow, QMenu,
@@ -134,7 +134,7 @@ def main(argv):
 
     win = QMainWindow()
     win.setWindowTitle("Mew Files by Mewlith")
-    win.resize(1280, 800)
+    win.resize(1080, 680)
     state = {"folder": start if start.is_dir() else Path.home(),
              "grid": True, "history": []}
 
@@ -167,7 +167,20 @@ def main(argv):
         side.addItem(item)
     grid = QListWidget()
     grid.setViewMode(QListWidget.IconMode)
-    grid.setIconSize(grid.iconSize() * 2)
+    from PySide6.QtCore import QSize
+    grid.setIconSize(QSize(56, 56)); table.setIconSize(QSize(28, 28))
+    def mew_icon(name):
+        icon = QIcon.fromTheme(name)
+        if not icon.isNull():
+            return icon
+        for base in (Path.home() / ".local/share/icons/hicolor/scalable/apps",
+                     Path("/usr/share/icons/hicolor/scalable/apps"),
+                     Path(__file__).parent / "icons"):
+            f = base / f"{name}.svg"
+            if f.exists():
+                return QIcon(str(f))
+        return QIcon()
+    folder_icon, file_icon = mew_icon("mew-folder"), mew_icon("mew-file")
     grid.setResizeMode(QListWidget.Adjust)
     grid.setContextMenuPolicy(Qt.CustomContextMenu)
     table = QTreeWidget()
@@ -197,14 +210,15 @@ def main(argv):
             return
         grid.clear(); table.clear()
         for e in entries:
-            icon = "📁" if e["is_dir"] else "📄"
-            item = QListWidgetItem(f"{icon}\n{e['name']}")
+            icon = folder_icon if e["is_dir"] else file_icon
+            item = QListWidgetItem(icon, e['name'])
             item.setData(Qt.UserRole, str(e["path"]))
             grid.addItem(item)
             row = QTreeWidgetItem([f"{icon}  {e['name']}",
                                    "—" if e["is_dir"] else human_size(e["size"]),
                                    time.strftime("%d %b %Y",
                                                  time.localtime(e["mtime"]))])
+            row.setIcon(0, icon)
             row.setData(0, Qt.UserRole, str(e["path"]))
             table.addTopLevelItem(row)
         status.setText(f"{len(entries)} items  •  {folder}")
@@ -293,7 +307,13 @@ def main(argv):
                      ("Ctrl+F", search.setFocus), ("Ctrl+R", refresh)]:
         QShortcut(QKeySequence(keys), win).activated.connect(fn)
 
-    refresh(); win.show()
+    refresh()
+    screen = app.primaryScreen()
+    if screen:
+        geo = screen.availableGeometry()
+        win.move(geo.center().x() - win.width() // 2,
+                 geo.center().y() - win.height() // 2)
+    win.show()
     return app.exec()
 
 
