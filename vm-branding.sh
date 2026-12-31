@@ -148,6 +148,8 @@ if need_files "$SND_SRC/sound-theme/mewos/index.theme" \
        && sudo mkdir -p /etc/xdg/autostart \
        && sudo cp "$SND_SRC/autostart/mewos-startup-sound.desktop" /etc/xdg/autostart/; then
     pass "Startup sound installed: $ogg_count sound file(s), plays at login"
+    echo "      Test it now: /usr/local/bin/mewos-play-startup-sound"
+    echo "      (Login screen itself is silent; sound plays after sign-in.)"
   else
     fail "Startup sound could not be installed"
   fi
@@ -175,8 +177,9 @@ fi
 
 # 7. Remove stock desktop icons (theirs, not ours).
 removed=0
-for f in "$HOME"/Desktop/*HOW-TO* "$HOME"/Desktop/*Kubuntu* \
-         "$HOME"/Desktop/*kubuntu*; do
+for f in "$HOME"/Desktop/*HOW-TO* "$HOME"/Desktop/*how-to* \
+         "$HOME"/Desktop/*How-To* "$HOME"/Desktop/*Kubuntu* \
+         "$HOME"/Desktop/*kubuntu* "$HOME"/Desktop/*Ubuntu*; do
   [ -e "$f" ] || continue
   if rm -f "$f"; then
     removed=$((removed + 1))

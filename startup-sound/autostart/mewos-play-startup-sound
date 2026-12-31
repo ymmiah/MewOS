@@ -12,10 +12,28 @@ case "$VARIANT" in
   *)           FILE=/usr/share/sounds/mewos/stereo/mewos-startup.ogg ;;
 esac
 [ -f "$FILE" ] || exit 0
-# canberra-gtk-play honours the sound theme; paplay/ffmpeg fallbacks.
-if command -v canberra-gtk-play >/dev/null 2>&1; then
-  exec canberra-gtk-play -f "$FILE" --volume="$(awk "BEGIN{print $VOLUME/100}")" 2>/dev/null
-elif command -v paplay >/dev/null 2>&1; then
-  exec paplay --volume=$((VOLUME * 655)) "$FILE" 2>/dev/null
-fi
+# PipeWire is the default audio server: pw-play first, then paplay,
+# canberra, aplay. Wait/retry: at login the audio server may not be
+# ready yet, and the old player exited silently with no sound.
+play_once() {
+  if command -v pw-play >/dev/null 2>&1; then
+    pw-play --volume="$(awk "BEGIN{print $VOLUME/100}")" "$FILE" 2>/dev/null
+  elif command -v paplay >/dev/null 2>&1; then
+    paplay --volume=$((VOLUME * 655)) "$FILE" 2>/dev/null
+  elif command -v canberra-gtk-play >/dev/null 2>&1; then
+    canberra-gtk-play -f "$FILE" --volume="$(awk "BEGIN{print $VOLUME/100}")" 2>/dev/null
+  elif command -v aplay >/dev/null 2>&1; then
+    aplay -q "$FILE" 2>/dev/null
+  else
+    return 127
+  fi
+}
+# Small delay so the desktop/audio session settles, then retry.
+sleep 2
+attempt=0
+while [ "$attempt" -lt 5 ]; do
+  if play_once; then exit 0; fi
+  attempt=$((attempt + 1))
+  sleep 2
+done
 exit 0

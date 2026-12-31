@@ -25,6 +25,10 @@ track_sprite = Sprite(Image("track.png"));
 track_sprite.SetX(cx - bar_w / 2);
 track_sprite.SetY(cy + 260);
 fill.SetX(cx - bar_w / 2);
+# Start EMPTY. fill.png is full bar width (520px), so default scale 1
+# showed a full, stuck-looking bar before any progress arrived.
+boot_fraction = 0;
+fill.SetScale(0.001, 1);
 
 dots = [];
 for (i = 0; i < 3; i++) {
@@ -48,11 +52,24 @@ fun refresh() {
         a = 0.25 + 0.75 * Math.Abs(Math.Sin(t * 2.4 - i * 0.7));
         dots[i].SetOpacity(a);
     }
+    # Grow smoothly even if boot-progress events are sparse (fast VM
+    # boot): estimate from boot time, never past 95% on estimate alone;
+    # real progress events below can push it to 100%.
+    estimate = t / 12;
+    if (estimate > 0.95) estimate = 0.95;
+    shown = boot_fraction;
+    if (estimate > shown) shown = estimate;
+    if (shown < 0.001) shown = 0.001;
+    if (shown > 1) shown = 1;
+    fill.SetScale(shown, 1);
+    fill.SetX(cx - bar_w / 2);
 }
 Plymouth.SetRefreshFunction(refresh);
 
 fun progress(duration, fraction) {
-    fill.SetScale(Math.Max(0.001, fraction), 1);
+    boot_fraction = fraction;
+    if (boot_fraction < 0) boot_fraction = 0;
+    if (boot_fraction > 1) boot_fraction = 1;
 }
 Plymouth.SetBootProgressFunction(progress);
 
