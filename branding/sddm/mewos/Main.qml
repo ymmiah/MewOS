@@ -24,11 +24,11 @@ Rectangle {
 
     Column {
         anchors.centerIn: parent
-        spacing: 26
+        spacing: 18
         width: 560
 
         Image {
-            source: "cat.png"; width: 180; height: 180
+            source: "cat.png"; width: 150; height: 150
             anchors.horizontalCenter: parent.horizontalCenter
             fillMode: Image.PreserveAspectFit
             SequentialAnimation on y {
@@ -38,7 +38,7 @@ Rectangle {
             }
         }
         Image {
-            source: "wordmark.png"; width: 420; height: 128
+            source: "wordmark.png"; width: 400; height: 112
             anchors.horizontalCenter: parent.horizontalCenter
             fillMode: Image.PreserveAspectFit
         }
@@ -51,6 +51,8 @@ Rectangle {
             id: userField
             width: parent.width; height: 72
             placeholderText: "User name"
+            placeholderTextColor: "#9CA3AF"
+            leftPadding: 24; rightPadding: 24
             text: (typeof userModel !== "undefined" && userModel && userModel.lastUser)
                   ? userModel.lastUser : ""
             font.pixelSize: 28; color: "#F3F4F6"
@@ -61,6 +63,8 @@ Rectangle {
             id: passwordField
             width: parent.width; height: 72
             placeholderText: "Password"
+            placeholderTextColor: "#9CA3AF"
+            leftPadding: 24; rightPadding: 24
             echoMode: TextInput.Password
             font.pixelSize: 28; color: "#F3F4F6"
             background: Rectangle { radius: 20; color: "#141926"; border.color: "#8B5CF6"; border.width: 2 }
@@ -86,13 +90,70 @@ Rectangle {
                 currentIndex: root.sessionIndex
                 font.pixelSize: 24
                 onCurrentIndexChanged: root.sessionIndex = currentIndex
+                contentItem: Text {
+                    text: sessionBox.displayText; color: "#F3F4F6"
+                    font: sessionBox.font; leftPadding: 20
+                    verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
+                }
+                indicator: Text {
+                    text: "\u25BE"; color: "#C4B5FD"; font.pixelSize: 24
+                    anchors.right: parent.right; anchors.rightMargin: 16
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                background: Rectangle {
+                    radius: 18; color: "#141926"
+                    border.color: "#8B5CF6"; border.width: 2
+                }
+                delegate: ItemDelegate {
+                    width: sessionBox.width; height: 56
+                    contentItem: Text {
+                        text: model.name ? model.name : modelData
+                        color: "#F3F4F6"; font.pixelSize: 24; leftPadding: 20
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                    background: Rectangle { color: highlighted ? "#8B5CF6" : "#141926" }
+                    highlighted: sessionBox.highlightedIndex === index
+                }
+                popup: Popup {
+                    y: sessionBox.height + 6; width: sessionBox.width
+                    padding: 6
+                    contentItem: ListView {
+                        clip: true; implicitHeight: contentHeight
+                        model: sessionBox.popup.visible ? sessionBox.delegateModel : null
+                        currentIndex: sessionBox.highlightedIndex
+                    }
+                    background: Rectangle {
+                        radius: 18; color: "#141926"
+                        border.color: "#8B5CF6"; border.width: 2
+                    }
+                }
             }
             Button {
                 text: "Restart"; height: 60; font.pixelSize: 24
+                leftPadding: 24; rightPadding: 24
+                background: Rectangle {
+                    radius: 18; color: "#141926"
+                    border.color: "#8B5CF6"; border.width: 2
+                }
+                contentItem: Text {
+                    text: parent.text; color: "#F3F4F6"; font: parent.font
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
                 onClicked: { if (typeof sddm !== "undefined" && sddm) sddm.reboot() }
             }
             Button {
                 text: "Shut down"; height: 60; font.pixelSize: 24
+                leftPadding: 24; rightPadding: 24
+                background: Rectangle {
+                    radius: 18; color: "#141926"
+                    border.color: "#8B5CF6"; border.width: 2
+                }
+                contentItem: Text {
+                    text: parent.text; color: "#F3F4F6"; font: parent.font
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                }
                 onClicked: { if (typeof sddm !== "undefined" && sddm) sddm.powerOff() }
             }
         }
@@ -102,7 +163,7 @@ Rectangle {
         }
     }
     Text {
-        anchors.bottom: parent.bottom; anchors.bottomMargin: 36
+        anchors.bottom: parent.bottom; anchors.bottomMargin: 28
         anchors.horizontalCenter: parent.horizontalCenter
         text: "MewOS by Mewlith — Build. Automate. Evolve."
         color: "#F3F4F6"; opacity: 0.75; font.pixelSize: 24
