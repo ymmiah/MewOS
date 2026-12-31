@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Id": "mewos",
+        "Name": "MewOS",
+        "Description": "MewOS by Mewlith",
+        "Icon": "start-here",
+        "Authors": [{ "Name": "Mewlith" }],
+        "Category": "Look and Feel",
+        "License": "AGPL-3.0-only",
+        "Version": "0.1"
+    },
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
