@@ -37,7 +37,7 @@ need_files() {
   return "$missing"
 }
 
-# 2. Login screen (SDDM theme).
+# 2. Login screen theme.
 SDDM_SRC="branding/sddm/mewos"
 if need_files "$SDDM_SRC/Main.qml" "$SDDM_SRC/metadata.desktop" \
               "$SDDM_SRC/theme.conf" "$SDDM_SRC/cat.png" \
@@ -46,7 +46,7 @@ if need_files "$SDDM_SRC/Main.qml" "$SDDM_SRC/metadata.desktop" \
      && sudo cp "$SDDM_SRC"/* /usr/share/sddm/themes/mewos/ \
      && sudo install -d /etc/sddm.conf.d \
      && printf '[Theme]\nCurrent=mewos\n' | sudo tee /etc/sddm.conf.d/mewos.conf >/dev/null; then
-    pass "Login screen theme installed and set (SDDM: mewos)"
+    pass "Login screen theme installed and set: MewOS"
   else
     fail "Login screen theme could not be installed"
   fi
@@ -54,7 +54,126 @@ else
   fail "Login screen theme skipped: files above are not in the repo yet"
 fi
 
-# 3. Boot splash (Plymouth theme).
+# 2b. Login session name: Mew Combined, no third-party naming visible.
+# Copy the existing desktop session entry, keeping its exact Exec/TryExec,
+# but present it as ours. The login theme also maps any stock session
+# name to Mew Combined, so nothing third-party shows in the selector.
+make_mew_session() { # make_mew_session <source.desktop> <dest.desktop> <display name>
+  local src="$1" dest="$2" display_name="$3" exec_line tryexec_line
+  exec_line="$(grep -m1 '^Exec=' "$src" || true)"
+  tryexec_line="$(grep -m1 '^TryExec=' "$src" || true)"
+  if [ -z "$exec_line" ]; then
+    fail "Session entry $src has no Exec line; Mew Combined not created from it"
+    return 1
+  fi
+  if sudo install -d "$(dirname "$dest")" && {
+       printf '[Desktop Entry]\n'
+       printf 'Type=Application\n'
+       printf 'Name=%s\n' "$display_name"
+       printf 'Comment=MewOS by Mewlith\n'
+       printf '%s\n' "$exec_line"
+       if [ -n "$tryexec_line" ]; then printf '%s\n' "$tryexec_line"; fi
+       printf 'DesktopNames=MewOS\n'
+       printf 'X-MewOS-Session=true\n'
+     } | sudo tee "$dest" >/dev/null; then
+    pass "Login session created: $display_name ($dest)"
+    return 0
+  fi
+  fail "Login session could not be created: $dest"
+  return 1
+}
+
+WAYLAND_SRC=""
+for candidate in /usr/share/wayland-sessions/plasma.desktop \
+                 /usr/share/wayland-sessions/*.desktop; do
+  if [ -f "$candidate" ]; then WAYLAND_SRC="$candidate"; break; fi
+done
+if [ -n "$WAYLAND_SRC" ]; then
+  make_mew_session "$WAYLAND_SRC" \
+    /usr/share/wayland-sessions/mewos.desktop "Mew Combined" || true
+else
+  fail "No Wayland session entry found; Mew Combined session not created"
+fi
+
+X11_SRC=""
+for candidate in /usr/share/xsessions/plasma.desktop \
+                 /usr/share/xsessions/plasmax11.desktop \
+                 /usr/share/xsessions/*.desktop; do
+  if [ -f "$candidate" ]; then X11_SRC="$candidate"; break; fi
+done
+if [ -n "$X11_SRC" ]; then
+  make_mew_session "$X11_SRC" \
+    /usr/share/xsessions/mewos.desktop "Mew Combined (X11)" || true
+else
+  echo "      No X11 session entry present; skipping Mew Combined (X11)."
+fi
+
+# Default session in login config: only set the autologin session if
+# autologin is already configured with a user. Never enable autologin.
+AUTOLOGIN_USER=""
+for conf in /etc/sddm.conf /etc/sddm.conf.d/*.conf; do
+  [ -f "$conf" ] || continue
+  [ "$conf" = "/etc/sddm.conf.d/mewos.conf" ] && continue
+  found_user="$(sed -n 's/^[[:space:]]*User[[:space:]]*=[[:space:]]*//p' "$conf" | head -n1)"
+  if [ -n "$found_user" ]; then AUTOLOGIN_USER="$found_user"; break; fi
+done
+if sudo install -d /etc/sddm.conf.d; then
+  if [ -n "$AUTOLOGIN_USER" ]; then
+    if printf '[Theme]\nCurrent=mewos\n\n[Autologin]\nSession=mewos\n' \
+         | sudo tee /etc/sddm.conf.d/mewos.conf >/dev/null; then
+      pass "Default login session set to Mew Combined (autologin already on)"
+    else
+      fail "Default login session could not be set"
+    fi
+  else
+    if printf '[Theme]\nCurrent=mewos\n' \
+         | sudo tee /etc/sddm.conf.d/mewos.conf >/dev/null; then
+      pass "Login theme set; autologin left off, Mew Combined is selectable"
+    else
+      fail "Login theme config could not be written"
+    fi
+  fi
+fi
+
+# 2c. Post-login splash: ours, no third-party text.
+SPLASH_SRC="branding/splash/mewos"
+if need_files "$SPLASH_SRC/metadata.json" \
+              "$SPLASH_SRC/contents/splash/Splash.qml"; then
+  if sudo install -d /usr/share/plasma/look-and-feel/mewos/contents/splash \
+     && sudo cp "$SPLASH_SRC/metadata.json" /usr/share/plasma/look-and-feel/mewos/ \
+     && sudo cp "$SPLASH_SRC/contents/splash/Splash.qml" \
+          /usr/share/plasma/look-and-feel/mewos/contents/splash/ \
+     && install -d "$HOME/.local/share/plasma/look-and-feel/mewos/contents/splash" \
+     && cp "$SPLASH_SRC/metadata.json" "$HOME/.local/share/plasma/look-and-feel/mewos/" \
+     && cp "$SPLASH_SRC/contents/splash/Splash.qml" \
+          "$HOME/.local/share/plasma/look-and-feel/mewos/contents/splash/"; then
+    pass "Post-login splash installed: MewOS"
+    if command -v kwriteconfig6 >/dev/null 2>&1; then
+      kwriteconfig6 --file ksplashrc --group KSplash --key Theme mewos \
+        && pass "Post-login splash set to MewOS (ksplashrc Theme=mewos)" \
+        || fail "Post-login splash could not be set in ksplashrc"
+    elif command -v kwriteconfig5 >/dev/null 2>&1; then
+      kwriteconfig5 --file ksplashrc --group KSplash --key Theme mewos \
+        && pass "Post-login splash set to MewOS (ksplashrc Theme=mewos)" \
+        || fail "Post-login splash could not be set in ksplashrc"
+    else
+      install -d "$HOME/.config" \
+        && printf '[KSplash]\nTheme=mewos\n' > "$HOME/.config/ksplashrc" \
+        && pass "Post-login splash set to MewOS (ksplashrc Theme=mewos)" \
+        || fail "Post-login splash could not be set in ksplashrc"
+    fi
+    sudo install -d /etc/xdg \
+      && printf '[KSplash]\nTheme=mewos\n' | sudo tee /etc/xdg/ksplashrc >/dev/null \
+      && pass "Post-login splash default set for all users" \
+      || fail "Post-login splash system default could not be set"
+  else
+    fail "Post-login splash could not be installed"
+  fi
+else
+  fail "Post-login splash skipped: files above are missing"
+fi
+
+# 3. Boot splash theme.
 PLY_SRC="branding/plymouth/mewos"
 if need_files "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
               "$PLY_SRC/cat-open.png" "$PLY_SRC/cat-blink.png" \
@@ -63,8 +182,8 @@ if need_files "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
   if sudo install -d /usr/share/plymouth/themes/mewos \
      && sudo cp "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
                 "$PLY_SRC"/*.png /usr/share/plymouth/themes/mewos/; then
-    pass "Boot splash files installed (Plymouth: mewos)"
-    # Register with update-alternatives first (Ubuntu route), then set
+    pass "Boot splash files installed: MewOS"
+    # Register with update-alternatives first, then set
     # default with -R so the boot image is rebuilt in the same step.
     # Without registration, plymouth-set-default-theme can leave the
     # stock theme selected and the old logo still shows at boot.
@@ -121,10 +240,10 @@ if [ -f "$WALL_MAIN" ]; then
     if plasma-apply-wallpaperimage "$WALL_MAIN"; then
       pass "Desktop wallpaper set to MewOS violet"
     else
-      fail "Desktop wallpaper could not be set (plasma-apply-wallpaperimage)"
+      fail "Desktop wallpaper could not be set with the wallpaper tool"
     fi
   else
-    fail "plasma-apply-wallpaperimage not available; wallpaper file is installed, set it in Settings"
+    fail "Wallpaper tool not available; wallpaper file is installed, set it in Settings"
   fi
 else
   fail "Desktop wallpaper not set: $WALL_MAIN is missing"
@@ -177,16 +296,43 @@ fi
 
 # 7. Remove stock desktop icons (theirs, not ours).
 removed=0
+# By filename, whatever the extension or exact case.
 for f in "$HOME"/Desktop/*HOW-TO* "$HOME"/Desktop/*how-to* \
          "$HOME"/Desktop/*How-To* "$HOME"/Desktop/*Kubuntu* \
-         "$HOME"/Desktop/*kubuntu* "$HOME"/Desktop/*Ubuntu*; do
+         "$HOME"/Desktop/*kubuntu* "$HOME"/Desktop/*Ubuntu* \
+         "$HOME"/Desktop/*ubuntu*; do
   [ -e "$f" ] || continue
   if rm -f "$f"; then
     removed=$((removed + 1))
     echo "      Removed stock desktop icon: $f"
   fi
 done
+# By the Name shown on the desktop, inside each .desktop file. This is
+# the reliable route: the file itself may have an unrelated filename.
+for f in "$HOME"/Desktop/*.desktop; do
+  [ -f "$f" ] || continue
+  if grep -qiE '^Name(\[[^]]+\])?=[[:space:]]*(HOW-TO|Kubuntu|Ubuntu)' "$f" \
+     || grep -qiE '^(Comment|GenericName)(\[[^]]+\])?=.*(HOW-TO Guides|Kubuntu|Ubuntu)' "$f"; then
+    if rm -f "$f"; then
+      removed=$((removed + 1))
+      echo "      Removed stock desktop icon by its shown name: $f"
+    fi
+  fi
+done
 pass "Stock desktop icons removed: $removed"
+remaining_stock=0
+for f in "$HOME"/Desktop/*.desktop; do
+  [ -f "$f" ] || continue
+  if grep -qiE '^Name(\[[^]]+\])?=[[:space:]]*(HOW-TO|Kubuntu|Ubuntu)' "$f"; then
+    remaining_stock=$((remaining_stock + 1))
+    echo "      Still present: $f"
+  fi
+done
+if [ "$remaining_stock" -eq 0 ]; then
+  pass "Verified: no stock HOW-TO/Kubuntu/Ubuntu desktop icons remain"
+else
+  fail "Verified: $remaining_stock stock desktop icon(s) still remain"
+fi
 
 # 8. Verify everything, exact counts.
 echo ""
@@ -199,6 +345,12 @@ check "Login theme present: /usr/share/sddm/themes/mewos/Main.qml" \
   test -f /usr/share/sddm/themes/mewos/Main.qml
 check "Login theme selected in /etc/sddm.conf.d/mewos.conf" \
   grep -q "Current=mewos" /etc/sddm.conf.d/mewos.conf
+check "Login session present: Mew Combined" \
+  grep -q "^Name=Mew Combined$" /usr/share/wayland-sessions/mewos.desktop
+check "Post-login splash present: MewOS" \
+  test -f /usr/share/plasma/look-and-feel/mewos/contents/splash/Splash.qml
+check "Post-login splash selected: ksplashrc Theme=mewos" \
+  grep -q "^Theme=mewos$" "$HOME/.config/ksplashrc"
 check "Boot splash present: /usr/share/plymouth/themes/mewos/mewos.plymouth" \
   test -f /usr/share/plymouth/themes/mewos/mewos.plymouth
 check "Wallpaper present: $WALL_MAIN" test -f "$WALL_MAIN"

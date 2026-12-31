@@ -1,5 +1,5 @@
 // MewOS SDDM login theme — own code, Midnight Line, large text.
-// Qt6 / Plasma 6 compatible: unversioned imports, no SddmComponents.
+// Qt6 compatible: unversioned imports, no extra greeter components.
 import QtQuick
 import QtQuick.Controls
 
@@ -9,6 +9,18 @@ Rectangle {
     color: "#0D1117"
     property int sessionIndex: (typeof sessionModel !== "undefined" && sessionModel)
                                ? sessionModel.lastIndex : 0
+
+    function friendlySessionName(name) {
+        var n = (name || "").toString()
+        var lower = n.toLowerCase()
+        if (lower.indexOf("x11") !== -1)
+            return "Mew Combined (X11)"
+        if (lower.indexOf("plasma") !== -1 || lower.indexOf("wayland") !== -1
+                || lower.indexOf("kde") !== -1 || lower.indexOf("ubuntu") !== -1
+                || lower.indexOf("kubuntu") !== -1 || n === "")
+            return "Mew Combined"
+        return n
+    }
 
     function doLogin() {
         if (typeof sddm !== "undefined" && sddm)
@@ -27,16 +39,6 @@ Rectangle {
         spacing: 18
         width: 560
 
-        Image {
-            source: "cat.png"; width: 150; height: 150
-            anchors.horizontalCenter: parent.horizontalCenter
-            fillMode: Image.PreserveAspectFit
-            SequentialAnimation on y {
-                loops: Animation.Infinite
-                NumberAnimation { from: 0; to: -8; duration: 1600; easing.type: Easing.InOutSine }
-                NumberAnimation { from: -8; to: 0; duration: 1600; easing.type: Easing.InOutSine }
-            }
-        }
         Image {
             source: "wordmark.png"; width: 400; height: 112
             anchors.horizontalCenter: parent.horizontalCenter
@@ -91,7 +93,7 @@ Rectangle {
                 font.pixelSize: 24
                 onCurrentIndexChanged: root.sessionIndex = currentIndex
                 contentItem: Text {
-                    text: sessionBox.displayText; color: "#F3F4F6"
+                    text: root.friendlySessionName(sessionBox.displayText); color: "#F3F4F6"
                     font: sessionBox.font; leftPadding: 20
                     verticalAlignment: Text.AlignVCenter; elide: Text.ElideRight
                 }
@@ -107,7 +109,7 @@ Rectangle {
                 delegate: ItemDelegate {
                     width: sessionBox.width; height: 56
                     contentItem: Text {
-                        text: model.name ? model.name : modelData
+                        text: root.friendlySessionName(model.name ? model.name : modelData)
                         color: "#F3F4F6"; font.pixelSize: 24; leftPadding: 20
                         verticalAlignment: Text.AlignVCenter
                     }
@@ -176,5 +178,10 @@ Rectangle {
             passwordField.forceActiveFocus()
         }
     }
-    Component.onCompleted: passwordField.forceActiveFocus()
+    Component.onCompleted: {
+        var mewIndex = sessionBox.find("Mew Combined")
+        if (mewIndex >= 0)
+            sessionBox.currentIndex = mewIndex
+        passwordField.forceActiveFocus()
+    }
 }
