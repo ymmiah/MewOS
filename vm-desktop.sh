@@ -13,6 +13,7 @@ echo "Mew Combined desktop — installing our dashboard, menu and dock"
 need desktop/mewos-midnight.colors
 need desktop/automoto.py
 need desktop/automoto_core.py
+need desktop/mew_brain.py
 need desktop/mew_tool.py
 need desktop/mew-combined.js
 need desktop/mew_files.py
@@ -97,7 +98,7 @@ fi
 sudo mkdir -p /opt/mewlith/files
 sudo install -m644 desktop/mew_theme.py desktop/mew_files.py \
   desktop/mew_settings.py desktop/mewos_theme_apply.py \
-  desktop/automoto.py desktop/automoto_core.py desktop/mew_tool.py \
+  desktop/automoto.py desktop/automoto_core.py desktop/mew_brain.py desktop/mew_tool.py \
   /opt/mewlith/files/ \
   && pass "Mew Files + central theme installed to /opt/mewlith/files" \
   || fail "Mew Files install failed"

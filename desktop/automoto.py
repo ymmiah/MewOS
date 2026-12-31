@@ -16,9 +16,11 @@ import sys
 sys.path.insert(0, "/opt/mewlith/files")
 try:
     import automoto_core as core
+    import mew_brain as brain
 except ImportError:
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import automoto_core as core
+    import mew_brain as brain
 
 CENTRE = "/opt/mewlith/centre/mewlith_centre.py"
 
@@ -119,7 +121,8 @@ lay.addWidget(status)
 row = QHBoxLayout()
 chat = QLineEdit()
 chat.setPlaceholderText(
-    "Type a task — find a file, search the web, build, create, chat…")
+    "Ask locally — 2% of 100, time in Dhaka, find image cat, "
+    "search the web…")
 btn = QPushButton("Do it")
 row.addWidget(chat)
 row.addWidget(btn)
@@ -152,11 +155,12 @@ def run_task():
     if not q:
         return
     chat.clear()
-    kind, detail = core.classify_command(q)
-    if kind == "approval":
+    result = brain.answer(q)
+    action = result.get("action") or {}
+    if action.get("type") == "approval":
         answer = QMessageBox.question(
             w, "AutoMoto needs your approval",
-            f"This task involves {detail}:\n\n{q}\n\n"
+            f"This task involves {action['reason']}:\n\n{q}\n\n"
             "AutoMoto never does this without you. Approve?")
         approved = answer == QMessageBox.StandardButton.Yes
         core.log_activity("Approval asked", q,
@@ -166,28 +170,11 @@ def run_task():
             "Approved. I will do it step by step and log every step."
             if approved else "Not approved — nothing was done."))
         return
-    if kind == "file-search":
-        hits = core.find_files(detail)
-        core.log_activity("File search", detail,
-                          "nothing changed, no undo needed")
-        status.append(f"\nYou: {q}\nAutoMoto: " + (
-            "\n".join(hits) if hits else
-            f"No file with '{detail}' in its name was found in your folders."))
-    elif kind == "web-search":
-        url = core.web_search_url(detail)
-        core.log_activity("Web search", detail,
-                          "close the browser tab to undo")
-        status.append(f"\nYou: {q}\nAutoMoto: Opening {url}")
-        subprocess.Popen(["xdg-open", url])
-    elif kind == "open-tool":
-        status.append(f"\nYou: {q}")
-        open_tool(detail)
-    else:
-        core.log_activity("Chat", q, "nothing changed, no undo needed")
-        status.append(f"\nYou: {q}\nAutoMoto: I can search files, search "
-                      "the web, open and control every tool above. Full "
-                      "chat arrives with Mewlith Core — I will not fake "
-                      "an answer.")
+    status.append(f"\nYou: {q}\nAutoMoto: {result['text']}")
+    if action.get("type") == "open-url":
+        subprocess.Popen(["xdg-open", action["url"]])
+    elif action.get("type") == "open-tool":
+        open_tool(action["tool"])
 
 
 btn.clicked.connect(run_task)
