@@ -28,7 +28,7 @@ kick.currentConfigGroup = ["General"];
 kick.writeConfig("icon", "mew-launcher");
 kick.writeConfig("showActionButtonCaptions", false);
 kick.writeConfig("favoritesPortedToKAstats", true);
-try { kick.writeConfig("favorites", "applications:mew-documents.desktop,applications:mew-visual.desktop,applications:mew-developer.desktop,applications:mew-files.desktop,applications:mew-file-search.desktop,applications:mewpaw.desktop,applications:mew-web-search.desktop,applications:mew-chat.desktop,applications:mew-media.desktop,applications:automoto.desktop,applications:mew-settings.desktop,applications:mew-backup.desktop,applications:mew-update-centre.desktop,applications:mew-welcome.desktop"); } catch (e) {}
+try { kick.writeConfig("favorites", "applications:mew-documents.desktop,applications:mew-visual.desktop,applications:mew-developer.desktop,applications:mew-files.desktop,applications:mew-file-search.desktop,applications:mew-lens.desktop,applications:mewpaw.desktop,applications:mew-web-search.desktop,applications:mew-chat.desktop,applications:mew-media.desktop,applications:automoto.desktop,applications:mew-settings.desktop,applications:mew-backup.desktop,applications:mew-update-centre.desktop,applications:mew-welcome.desktop"); } catch (e) {}
 try {
     var appmenu = top.addWidget("org.kde.plasma.appmenu");
     appmenu.currentConfigGroup = ["General"];
@@ -65,6 +65,6 @@ dock.alignment = "center";
 try { dock.lengthMode = "fit"; } catch (e) {}
 var dockTasks = dock.addWidget("org.kde.plasma.icontasks");
 dockTasks.currentConfigGroup = ["General"];
-dockTasks.writeConfig("launchers", "applications:mew-documents.desktop,applications:mew-visual.desktop,applications:mew-developer.desktop,applications:mew-files.desktop,applications:mew-file-search.desktop,applications:mewpaw.desktop,applications:mew-web-search.desktop,applications:mew-chat.desktop,applications:mew-media.desktop,applications:automoto.desktop,applications:mew-settings.desktop,applications:mew-backup.desktop,applications:mew-update-centre.desktop,applications:mew-welcome.desktop,applications:mew-trash.desktop");
+dockTasks.writeConfig("launchers", "applications:mew-documents.desktop,applications:mew-visual.desktop,applications:mew-developer.desktop,applications:mew-files.desktop,applications:mew-file-search.desktop,applications:mew-lens.desktop,applications:mewpaw.desktop,applications:mew-web-search.desktop,applications:mew-chat.desktop,applications:mew-media.desktop,applications:automoto.desktop,applications:mew-settings.desktop,applications:mew-backup.desktop,applications:mew-update-centre.desktop,applications:mew-welcome.desktop,applications:mew-trash.desktop");
 dockTasks.writeConfig("showOnlyCurrentDesktop", false);
 print("Mew Combined clean panels created");

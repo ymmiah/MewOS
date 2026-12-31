@@ -94,11 +94,28 @@ else
     || fail "PySide6 install failed — run: sudo apt install python3-pyside6.qtwidgets"
 fi
 
+# Mew Lens OCR: EVERY language Tesseract ships + fonts + Pillow
+if command -v tesseract >/dev/null && tesseract --list-langs 2>/dev/null | grep -qx ben; then
+  pass "Tesseract OCR present: $(tesseract --list-langs 2>/dev/null | tail -n +2 | wc -l) languages"
+else
+  echo "Installing Tesseract OCR with every language (one time)..."
+  sudo apt-get update -qq && sudo apt-get install -y -qq \
+    tesseract-ocr tesseract-ocr-all python3-pil \
+    fonts-noto-core fonts-noto-cjk fonts-noto-extra \
+    >/dev/null 2>&1 || true
+  if command -v tesseract >/dev/null; then
+    pass "Tesseract OCR installed: $(tesseract --list-langs 2>/dev/null | tail -n +2 | wc -l) languages (Bangla, Arabic, Hindi, Urdu, Pashto, Dari, Chinese, Somali, Polish and all others)"
+  else
+    fail "Tesseract install failed — run: sudo apt install tesseract-ocr-all"
+  fi
+fi
+
 # Our apps (system-wide so dock entries resolve)
 sudo mkdir -p /opt/mewlith/files
 sudo install -m644 desktop/mew_theme.py desktop/mew_files.py \
   desktop/mew_settings.py desktop/mewos_theme_apply.py \
   desktop/automoto.py desktop/automoto_core.py desktop/mew_brain.py desktop/mew_tool.py \
+  desktop/mew_lens.py desktop/mew_lens_core.py desktop/mew_motion.py \
   /opt/mewlith/files/ \
   && pass "Mew Files + central theme installed to /opt/mewlith/files" \
   || fail "Mew Files install failed"
@@ -113,6 +130,7 @@ make_launcher mew-files mew_files.py "Mew Files"
 make_launcher mew-settings mew_settings.py "Mew Settings"
 make_launcher mewos-automoto automoto.py "AutoMoto"
 make_launcher mewos-tool mew_tool.py "Mewlith tool"
+make_launcher mew-lens mew_lens.py "Mew Lens"
 printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mewos_theme_apply.py "$@"\n' | \
   sudo tee /usr/local/bin/mewos-theme >/dev/null && sudo chmod +x /usr/local/bin/mewos-theme
 pass "Commands ready: mew-files, mew-settings, mewos-theme"
@@ -124,11 +142,11 @@ sudo install -m755 desktop/mew-media-launch.sh /usr/local/bin/mewos-media \
   && pass "Media launcher installed" || fail "Media launcher install failed"
 sudo chmod 755 /usr/local/bin/mew-files /usr/local/bin/mew-settings \
   /usr/local/bin/mewos-theme /usr/local/bin/mewos-automoto /usr/local/bin/mewos-tool \
-  /usr/local/bin/mewos-coming /usr/local/bin/mewos-media
+  /usr/local/bin/mewos-coming /usr/local/bin/mewos-media /usr/local/bin/mew-lens
 for d in desktop/apps/*.desktop; do
   sudo cp "$d" /usr/share/applications/ && cp "$d" "$HOME/.local/share/applications/"
 done
-pass "Launcher shortcuts for every tool: Documents, Visual, Developer, Mew Files, File Search, MewPaw, Web Search, Chat, Mew Media, AutoMoto, Mew Settings, Backup, Update Centre, Welcome, Trash"
+pass "Launcher shortcuts for every tool: Documents, Visual, Developer, Mew Files, File Search, MewPaw, Web Search, Chat, Mew Media, AutoMoto, Mew Settings, Backup, Update Centre, Welcome, Mew Lens, Trash"
 
 # Verify every launcher Exec exists and is executable (absolute paths,
 # Plasma session PATH cannot hide them). Exact PASS/FAIL per app.
