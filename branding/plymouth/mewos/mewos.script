@@ -1,4 +1,4 @@
-# MewOS Plymouth theme — own code. Animated blinking cat, progress bar, password prompt.
+# MewOS Plymouth theme — own code. One centred progress bar, blinking cat, password prompt. No dots.
 Window.SetBackgroundTopColor(0.05, 0.07, 0.09);
 Window.SetBackgroundBottomColor(0.05, 0.07, 0.09);
 cx = Window.GetWidth() / 2;
@@ -15,30 +15,19 @@ word_sprite.SetX(cx - word.GetWidth() / 2);
 word_sprite.SetY(cy + 40);
 
 # progress bar: background track + violet fill, redrawn by scale
-bar_w = 640; bar_h = 30;
-track = Image(bar_w, bar_h);
-# fill via a 1px violet image scaled horizontally
+# ONE bar only, centred on screen, left edge fixed forever.
+# Image.Scale only -- never Sprite.SetScale (centre-based, made the
+# bar appear in the middle then jump left).
+bar_w = 520; bar_h = 12;
+bar_x = cx - bar_w / 2; bar_y = cy + 250;
+track_img = Image("track.png");
+track_sprite = Sprite(track_img.Scale(bar_w, bar_h));
+track_sprite.SetX(bar_x); track_sprite.SetY(bar_y);
 fill_img = Image("fill.png");
-fill = Sprite(fill_img);
-fill.SetY(cy + 250);
-track_sprite = Sprite(Image("track.png"));
-# Sprite scaling is centre-based: compensate so scaled track aligns left.
-track_sprite.SetX(cx - bar_w / 2 - (bar_w - 520) / 2);
-track_sprite.SetY(cy + 250);
-track_sprite.SetScale(bar_w / 520, bar_h / 10);
-fill.SetX(cx - bar_w / 2);
-# Start EMPTY. fill.png is full bar width (520px), so default scale 1
-# showed a full, stuck-looking bar before any progress arrived.
+fill = Sprite(fill_img.Scale(1, bar_h));
+fill.SetX(bar_x); fill.SetY(bar_y);
 boot_fraction = 0;
-fill.SetImage(fill_img.Scale(26, bar_h));
 
-dots = [];
-for (i = 0; i < 3; i++) {
-    d = Sprite(Image("dot.png"));
-    d.SetX(cx - 60 + i * 52);
-    d.SetY(cy + 310);
-    dots[i] = d;
-}
 
 status = Sprite();
 status.SetX(cx);
@@ -49,13 +38,7 @@ fun refresh() {
     # blink every ~3s for 0.18s; gentle bob
     phase = t - Math.Int(t / 3) * 3;
     if (phase < 0.18) cat.SetImage(cat_blink); else cat.SetImage(cat_open);
-    cat.SetY(cy - 340 + Math.Sin(t * 3.2) * 20);
-    for (i = 0; i < 3; i++) {
-        a = 0.2 + 0.8 * Math.Abs(Math.Sin(t * 4.2 - i * 0.9));
-        dots[i].SetOpacity(a);
-        pulse = 1.2 + 1.5 * Math.Abs(Math.Sin(t * 4.2 - i * 0.9));
-        dots[i].SetScale(pulse, pulse);
-    }
+    cat.SetY(cy - 340);
     # Grow smoothly even if boot-progress events are sparse (fast VM
     # boot): estimate from boot time, never past 95% on estimate alone;
     # real progress events below can push it to 100%.
@@ -66,9 +49,9 @@ fun refresh() {
     if (shown < 0.04) shown = 0.04;
     if (shown > 1) shown = 1;
     fill_w = Math.Int(bar_w * shown);
-    if (fill_w < 26) fill_w = 26;
+    if (fill_w < 1) fill_w = 1;
     fill.SetImage(fill_img.Scale(fill_w, bar_h));
-    fill.SetX(cx - bar_w / 2);
+    fill.SetX(bar_x); fill.SetY(bar_y);
 }
 Plymouth.SetRefreshFunction(refresh);
 

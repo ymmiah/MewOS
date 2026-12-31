@@ -188,11 +188,14 @@ fi
 PLY_SRC="branding/plymouth/mewos"
 if need_files "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
               "$PLY_SRC/cat-open.png" "$PLY_SRC/cat-blink.png" \
-              "$PLY_SRC/dot.png" "$PLY_SRC/fill.png" \
+              "$PLY_SRC/fill.png" \
               "$PLY_SRC/track.png" "$PLY_SRC/wordmark.png"; then
   if sudo install -d /usr/share/plymouth/themes/mewos \
      && sudo cp "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
-                "$PLY_SRC"/*.png /usr/share/plymouth/themes/mewos/; then
+                "$PLY_SRC/cat-open.png" "$PLY_SRC/cat-blink.png" \
+                "$PLY_SRC/fill.png" "$PLY_SRC/track.png" \
+                "$PLY_SRC/wordmark.png" /usr/share/plymouth/themes/mewos/ \
+     && sudo rm -f /usr/share/plymouth/themes/mewos/dot.png; then
     pass "Boot splash files installed: MewOS"
     # Register with update-alternatives first, then set
     # default with -R so the boot image is rebuilt in the same step.
@@ -210,6 +213,11 @@ if need_files "$PLY_SRC/mewos.plymouth" "$PLY_SRC/mewos.script" \
       pass "Boot image rebuilt with MewOS splash (alternatives route)"
     else
       fail "Boot splash could not be set / boot image rebuild failed"
+    fi
+    # One boot sequence only: quiet + splash, no text stage before ours.
+    if [ -f /etc/default/grub ] && ! grep -q 'GRUB_CMDLINE_LINUX_DEFAULT=.*splash' /etc/default/grub; then
+      sudo sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"/' /etc/default/grub \
+        && sudo update-grub >/dev/null 2>&1 || true
     fi
     CURRENT_THEME="$(plymouth-set-default-theme 2>/dev/null || true)"
     if [ "$CURRENT_THEME" = "mewos" ]; then
