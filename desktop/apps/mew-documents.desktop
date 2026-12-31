@@ -2,7 +2,10 @@
 Type=Application
 Name=Document Studio
 Comment=Documents by Mewlith
-Exec=/usr/local/bin/mewos-coming Document-Studio
 Icon=mew-documents
+Exec=/usr/local/bin/mewos-coming Document-Studio
+TryExec=/usr/local/bin/mewos-coming
 Terminal=false
+StartupWMClass=mewos-coming
+StartupNotify=true
 Categories=Office;

@@ -15,8 +15,8 @@ except ImportError:
     print("AutoMoto by Mewlith\n" + centre("list") + "\n" + centre("health"))
     print("Chat model coming with Mewlith Core. Nothing is faked.")
     sys.exit(0)
-app = QApplication(sys.argv)
-w = QWidget(); w.setWindowTitle("AutoMoto by Mewlith"); w.resize(640, 760)
+app = QApplication(sys.argv); app.setApplicationName("mewos-automoto"); app.setDesktopFileName("automoto")
+w = QWidget(); w.setWindowTitle("Welcome to MewOS" if "--welcome" in sys.argv else "AutoMoto by Mewlith"); w.resize(640, 760)
 w.setStyleSheet("background:#0D1117;color:#F3F4F6;font-size:18px;"
                 "QTextEdit,QLineEdit{background:#141926;border:2px solid #8B5CF6;border-radius:16px;padding:12px;}"
                 "QPushButton{background:#8B5CF6;color:white;border-radius:20px;padding:14px;font-weight:bold;}")

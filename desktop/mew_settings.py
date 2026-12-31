@@ -17,7 +17,7 @@ def main():
               "sudo apt install python3-pyside6.qtwidgets")
         print("Or switch by command: mewos-theme violet-glass")
         return 1
-    app = QApplication(sys.argv)
+    app = QApplication(sys.argv); app.setApplicationName("mew-settings"); app.setDesktopFileName("mew-settings")
     win = QWidget(); win.setWindowTitle("Mew Settings by Mewlith")
     win.resize(560, 620)
     lay = QVBoxLayout(win)

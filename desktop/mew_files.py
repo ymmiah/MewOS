@@ -127,7 +127,7 @@ def main(argv):
         print("Then run mew-files again. Nothing is faked.")
         return 1
 
-    app = QApplication(argv)
+    app = QApplication(argv); app.setApplicationName("mew-files"); app.setDesktopFileName("mew-files")
     start = Path(argv[1]).expanduser() if len(argv) > 1 else Path.home()
     if str(start) == "trash:":
         start = trash_dir()

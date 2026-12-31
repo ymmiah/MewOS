@@ -2,7 +2,10 @@
 Type=Application
 Name=Trash
 Comment=Deleted files
-Exec=mew-files trash: %U
 Icon=mew-trash
+Exec=/usr/local/bin/mew-files trash:
+TryExec=/usr/local/bin/mew-files
 Terminal=false
+StartupWMClass=mew-files
+StartupNotify=true
 Categories=System;

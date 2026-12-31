@@ -2,7 +2,10 @@
 Type=Application
 Name=Welcome to MewOS
 Comment=Welcome Centre by Mewlith
-Exec=/usr/local/bin/mewos-automoto
 Icon=mew-welcome
+Exec=/usr/local/bin/mewos-automoto --welcome
+TryExec=/usr/local/bin/mewos-automoto
 Terminal=false
+StartupWMClass=mewos-automoto
+StartupNotify=true
 Categories=Utility;

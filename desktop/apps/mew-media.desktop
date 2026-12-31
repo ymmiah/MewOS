@@ -2,7 +2,10 @@
 Type=Application
 Name=Mew Media Player
 Comment=Mew Media Player by Mewlith
-Exec=/usr/local/bin/mewos-media
 Icon=mew-media
+Exec=/usr/local/bin/mewos-media
+TryExec=/usr/local/bin/mewos-media
 Terminal=false
+StartupWMClass=mew-media-player
+StartupNotify=true
 Categories=AudioVideo;Player;

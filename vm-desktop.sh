@@ -84,7 +84,7 @@ if python3 -c "import PySide6.QtWidgets" >/dev/null 2>&1; then
 else
   echo "Installing PySide6 for Mew Files (one time)..."
   sudo apt-get update -qq && sudo apt-get install -y -qq \
-    python3-pyside6.qtwidgets python3-pyside6.qtgui python3-pyside6.qtcore \
+    python3-pyside6.qtwidgets python3-pyside6.qtgui python3-pyside6.qtcore python3-pyside6.qtmultimedia python3-pyside6.qtmultimediawidgets \
     >/dev/null 2>&1 || true
   python3 -c "import PySide6.QtWidgets" >/dev/null 2>&1 \
     && pass "PySide6 installed" \
@@ -106,12 +106,37 @@ printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mewos_theme_apply.py "$@"\n' 
 pass "Commands ready: mew-files, mew-settings, mewos-theme"
 sudo install -m755 desktop/automoto.py /usr/local/bin/mewos-automoto \
   && pass "AutoMoto app installed" || fail "AutoMoto install failed"
-sudo install -m755 desktop/mewos-coming.sh /usr/local/bin/mewos-coming
-sudo install -m755 desktop/mew-media-launch.sh /usr/local/bin/mewos-media
+sudo install -m755 desktop/mewos-coming.sh /usr/local/bin/mewos-coming \
+  && pass "Coming-soon window installed" || fail "Coming-soon install failed"
+sudo install -m755 desktop/mew-media-launch.sh /usr/local/bin/mewos-media \
+  && pass "Media launcher installed" || fail "Media launcher install failed"
+sudo chmod 755 /usr/local/bin/mew-files /usr/local/bin/mew-settings \
+  /usr/local/bin/mewos-theme /usr/local/bin/mewos-automoto \
+  /usr/local/bin/mewos-coming /usr/local/bin/mewos-media
 for d in desktop/apps/*.desktop; do
   sudo cp "$d" /usr/share/applications/ && cp "$d" "$HOME/.local/share/applications/"
 done
 pass "Our app entries: Mew Files, MewPaw, Mew Media, Documents, Developer, AutoMoto, Mew Settings, Trash"
+
+# Verify every launcher Exec exists and is executable (absolute paths,
+# Plasma session PATH cannot hide them). Exact PASS/FAIL per app.
+for d in desktop/apps/*.desktop; do
+  name=$(sed -n 's/^Name=//p' "$d" | head -1)
+  exec_cmd=$(sed -n 's/^Exec=//p' "$d" | head -1)
+  bin=${exec_cmd%% *}
+  if [ -x "$bin" ]; then pass "Launcher works: $name -> $bin"
+  else fail "Launcher BROKEN: $name -> $bin (missing or not executable)"; fi
+  grep -q '^Terminal=false' "$d" || fail "Launcher $name missing Terminal=false"
+done
+/usr/local/bin/mewos-coming --check >/dev/null 2>&1 \
+  && pass "Coming-soon dialog command responds" \
+  || fail "Coming-soon dialog command broken"
+if /usr/local/bin/mewos-media --check >/dev/null 2>&1; then
+  pass "Media module found for launcher"
+else
+  fail "Media module not found — run bash vm-install.sh, then click Media again"
+fi
+
 # Mew Files is the default file manager everywhere
 mkdir -p "$HOME/.config"
 if command -v xdg-mime >/dev/null; then

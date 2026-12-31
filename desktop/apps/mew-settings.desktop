@@ -2,7 +2,10 @@
 Type=Application
 Name=Mew Settings
 Comment=Make MewOS yours
-Exec=mew-settings %U
 Icon=mew-settings
+Exec=/usr/local/bin/mew-settings
+TryExec=/usr/local/bin/mew-settings
 Terminal=false
+StartupWMClass=mew-settings
+StartupNotify=true
 Categories=Settings;

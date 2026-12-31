@@ -2,8 +2,11 @@
 Type=Application
 Name=Mew Files
 Comment=Our file manager by Mewlith
-Exec=mew-files %U
 Icon=mew-files
+Exec=/usr/local/bin/mew-files %U
+TryExec=/usr/local/bin/mew-files
 Terminal=false
+StartupWMClass=mew-files
+StartupNotify=true
 Categories=System;FileManager;
 MimeType=inode/directory;

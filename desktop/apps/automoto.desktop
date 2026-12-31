@@ -2,7 +2,10 @@
 Type=Application
 Name=AutoMoto
 Comment=AutoMoto by Mewlith
-Exec=/usr/local/bin/mewos-automoto
 Icon=mew-automoto
+Exec=/usr/local/bin/mewos-automoto
+TryExec=/usr/local/bin/mewos-automoto
 Terminal=false
+StartupWMClass=mewos-automoto
+StartupNotify=true
 Categories=Utility;
