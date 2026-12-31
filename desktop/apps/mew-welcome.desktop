@@ -3,6 +3,6 @@ Type=Application
 Name=Welcome to MewOS
 Comment=Welcome Centre by Mewlith
 Exec=/usr/local/bin/mewos-automoto
-Icon=mewos-cat
+Icon=mew-welcome
 Terminal=false
 Categories=Utility;

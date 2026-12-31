@@ -25,7 +25,7 @@ var top = new Panel();
 top.location = "top"; top.height = 46; top.floating = false;
 var kick = top.addWidget("org.kde.plasma.kickoff");
 kick.currentConfigGroup = ["General"];
-kick.writeConfig("icon", "mewos-cat");
+kick.writeConfig("icon", "mew-launcher");
 kick.writeConfig("showActionButtonCaptions", false);
 kick.writeConfig("favoritesPortedToKAstats", true);
 try {
@@ -45,7 +45,7 @@ top.addWidget("org.kde.plasma.panelspacer");
 var autoBtn = top.addWidget("org.kde.plasma.icon");
 autoBtn.currentConfigGroup = ["General"];
 autoBtn.writeConfig("url", "file:///usr/share/applications/automoto.desktop");
-autoBtn.writeConfig("icon", "mewos-cat");
+autoBtn.writeConfig("icon", "mew-automoto");
 var tray = top.addWidget("org.kde.plasma.systemtray");
 tray.currentConfigGroup = ["General"];
 // Only wifi, volume, battery — nothing else.

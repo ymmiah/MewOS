@@ -3,6 +3,6 @@ Type=Application
 Name=Trash
 Comment=Deleted files
 Exec=mew-files trash: %U
-Icon=mewos-cat
+Icon=mew-trash
 Terminal=false
 Categories=System;

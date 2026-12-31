@@ -3,6 +3,6 @@ Type=Application
 Name=MewPaw Browser
 Comment=Browse safe. Stay private.
 Exec=/usr/local/bin/mewos-coming MewPaw
-Icon=mewos-cat
+Icon=mew-mewpaw
 Terminal=false
 Categories=Network;WebBrowser;

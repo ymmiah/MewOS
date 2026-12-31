@@ -3,6 +3,6 @@ Type=Application
 Name=Mew Media Player
 Comment=Mew Media Player by Mewlith
 Exec=/usr/local/bin/mewos-media
-Icon=mewos-cat
+Icon=mew-media
 Terminal=false
 Categories=AudioVideo;Player;

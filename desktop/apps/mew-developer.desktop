@@ -3,6 +3,6 @@ Type=Application
 Name=Developer Studio
 Comment=Developer Studio by Mewlith
 Exec=/usr/local/bin/mewos-coming Developer-Studio
-Icon=mewos-cat
+Icon=mew-developer
 Terminal=false
 Categories=Development;

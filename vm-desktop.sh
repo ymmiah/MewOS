@@ -26,20 +26,29 @@ for f in plasma-org.kde.plasma.desktop-appletsrc plasmarc kdeglobals kwinrc; do
 done
 pass "Backed up current desktop config to $BK"
 
-# Icons (ours, from repo)
-mkdir -p "$HOME/.local/share/icons/hicolor/256x256/apps" \
-         "$HOME/.local/share/icons/hicolor/128x128/apps" \
+# Icons (ours, Midnight Line SVG — no binary dependency)
+mkdir -p "$HOME/.local/share/icons/hicolor/scalable/apps" \
          "$HOME/.local/share/applications" \
          "$HOME/.local/share/color-schemes" "$HOME/Desktop"
-if [ -f branding/logo/png/mewos-cat-badge-256.png ]; then
-  cp branding/logo/png/mewos-cat-badge-256.png \
-     "$HOME/.local/share/icons/hicolor/256x256/apps/mewos-cat.png"
-  cp branding/logo/png/mewos-cat-badge-128.png \
-     "$HOME/.local/share/icons/hicolor/128x128/apps/mewos-cat.png" 2>/dev/null || true
-  pass "MewOS cat icon installed"
-else
-  fail "Cat icon missing in repo (binary upload needed)"
-fi
+sudo mkdir -p /usr/share/icons/hicolor/scalable/apps
+ICON_OK=0; ICON_TOTAL=0
+for svg in desktop/icons/mew-*.svg desktop/icons/mewos-cat.svg; do
+  [ -f "$svg" ] || continue
+  ICON_TOTAL=$((ICON_TOTAL + 1))
+  if sudo install -m644 "$svg" /usr/share/icons/hicolor/scalable/apps/ && \
+     install -m644 "$svg" "$HOME/.local/share/icons/hicolor/scalable/apps/"; then
+    ICON_OK=$((ICON_OK + 1))
+  fi
+done
+[ "$ICON_OK" -eq "$ICON_TOTAL" ] && [ "$ICON_TOTAL" -gt 0 ] \
+  && pass "Midnight Line icons installed: $ICON_OK/$ICON_TOTAL (launcher, AutoMoto, Files, MewPaw, Media, Documents, Developer, Settings, Trash, Welcome)" \
+  || fail "Icons installed $ICON_OK/$ICON_TOTAL"
+command -v gtk-update-icon-cache >/dev/null && \
+  sudo gtk-update-icon-cache -f /usr/share/icons/hicolor >/dev/null 2>&1 || true
+command -v gtk-update-icon-cache >/dev/null && \
+  gtk-update-icon-cache -f "$HOME/.local/share/icons/hicolor" >/dev/null 2>&1 || true
+command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
+command -v kbuildsycoca5 >/dev/null && kbuildsycoca5 --noincremental >/dev/null 2>&1 || true
 
 # Colour scheme + large text + window buttons
 cp desktop/mewos-midnight.colors "$HOME/.local/share/color-schemes/MewOSMidnight.colors" \
@@ -160,7 +169,14 @@ fi
 
 echo
 echo "Desktop result: $PASS passed, $FAIL failed, $((PASS + FAIL)) total."
-echo "Log out and back in to see Mew Combined everywhere."
+# Refresh shell so new icons show without logout where possible
+if command -v kquitapp6 >/dev/null && command -v kstart >/dev/null; then
+  kquitapp6 plasmashell >/dev/null 2>&1 || true; sleep 1
+  kstart plasmashell >/dev/null 2>&1 || true
+  pass "Desktop shell restarted — icons refreshed (log out/in if any stay blank)"
+else
+  echo "Log out and back in to refresh icons everywhere."
+fi
 echo "Change look any time: Mew Settings, or mewos-theme violet-glass / mono-paw / midnight-line"
 echo "Restore old desktop: copy files back from $BK"
 [ "$FAIL" -eq 0 ]

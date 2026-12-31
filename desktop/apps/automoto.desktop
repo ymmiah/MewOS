@@ -3,6 +3,6 @@ Type=Application
 Name=AutoMoto
 Comment=AutoMoto by Mewlith
 Exec=/usr/local/bin/mewos-automoto
-Icon=mewos-cat
+Icon=mew-automoto
 Terminal=false
 Categories=Utility;

@@ -3,6 +3,6 @@ Type=Application
 Name=Mew Settings
 Comment=Make MewOS yours
 Exec=mew-settings %U
-Icon=mewos-cat
+Icon=mew-settings
 Terminal=false
 Categories=Settings;

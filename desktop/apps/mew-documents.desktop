@@ -3,6 +3,6 @@ Type=Application
 Name=Document Studio
 Comment=Documents by Mewlith
 Exec=/usr/local/bin/mewos-coming Document-Studio
-Icon=mewos-cat
+Icon=mew-documents
 Terminal=false
 Categories=Office;
