@@ -25,6 +25,32 @@
         "linux"
       ],
       "version": "0.1.0"
+    },
+    {
+      "centre_version_needed": ">=0.1.0,<1.0.0",
+      "channel": "preview",
+      "entry_point": "mew-media-player",
+      "health_check": [
+        "python",
+        "-m",
+        "mew_media_player.manifest",
+        "--health-check"
+      ],
+      "licence": "AGPL-3.0-only",
+      "module": "media",
+      "name": "Mew Media Player",
+      "package": "packages/mew-media-0.1.1.tar.gz",
+      "repo": "https://github.com/ymmiah/MewMedia",
+      "rollback_version": "0.1.0",
+      "sha256": "317039e7fcdc6df92a3ef8951dacc4ae52926fe5793d9b213d163db27171cd78",
+      "size_bytes": 32767,
+      "systems": [
+        "mewos",
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "version": "0.1.1"
     }
   ],
   "generated_for": "prototype",
