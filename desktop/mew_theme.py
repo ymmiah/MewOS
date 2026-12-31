@@ -145,3 +145,22 @@ def stylesheet(theme=None):
 
 def watch_paths():
     return [str(theme_file())] + [str(p) for p in token_files()]
+
+
+def show_error_window(title, message):
+    """Visible error, never silent: dock entries use Terminal=false, so a
+    printed message is a click that shows nothing. Stdlib only, so this
+    works when PySide6 itself is the thing that is broken."""
+    import shutil
+    import subprocess
+    print(f"{title}: {message}")
+    for cmd in (["kdialog", "--title", title, "--error", message],
+                ["zenity", "--error", f"--title={title}",
+                 f"--text={message}", "--width=520"]):
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, timeout=120)
+                return True
+            except Exception:
+                pass
+    return False

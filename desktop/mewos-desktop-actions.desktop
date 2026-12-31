@@ -8,19 +8,19 @@ X-KDE-Priority=TopLevel
 [Desktop Action openMewFiles]
 Name=Open Mew Files
 Icon=mew-files
-Exec=mew-files %U
+Exec=/usr/local/bin/mew-files %U
 
 [Desktop Action openAutoMoto]
 Name=Ask AutoMoto
 Icon=mew-automoto
-Exec=mewos-automoto
+Exec=/usr/local/bin/mewos-automoto
 
 [Desktop Action mewSettings]
 Name=Mew Settings — theme and look
 Icon=mew-settings
-Exec=mew-settings
+Exec=/usr/local/bin/mew-settings
 
 [Desktop Action changeWallpaper]
 Name=Change wallpaper
 Icon=mew-settings
-Exec=mew-settings
+Exec=/usr/local/bin/mew-settings

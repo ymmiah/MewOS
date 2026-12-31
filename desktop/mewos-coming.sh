@@ -2,7 +2,13 @@
 # Honest visible placeholder — never silent.
 NAME="${1:-This Mewlith app}"
 [ "$NAME" = "--check" ] && { echo "mewos-coming ok"; exit 0; }
-MSG="$NAME is coming as its own Mewlith module. It will install and update alone from the signed registry. Nothing is faked."
+# One word = an app that is coming; a full sentence = show it as-is
+# (launchers use this for "could not start" errors, never silent).
+case "$NAME" in
+  *" "*) MSG="$NAME" ;;
+  *) MSG="$NAME is coming as its own Mewlith module. It will install and update alone from the signed registry. Nothing is faked." ;;
+esac
+mkdir -p "${XDG_CACHE_HOME:-$HOME/.cache}" 2>/dev/null || true
 echo "$MSG" >> "${XDG_CACHE_HOME:-$HOME/.cache}/mewos-launch.log" 2>/dev/null || true
 if command -v kdialog >/dev/null; then exec kdialog --title "MewOS by Mewlith" --msgbox "$MSG"; fi
 if command -v zenity >/dev/null; then exec zenity --info --title="MewOS by Mewlith" --text="$MSG" --width=520; fi

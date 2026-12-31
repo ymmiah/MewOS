@@ -5,7 +5,7 @@ import subprocess
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, "/opt/mewlith/files")
-from mew_theme import PACKS, load_theme, stylesheet  # noqa: E402
+from mew_theme import PACKS, load_theme, show_error_window, stylesheet  # noqa: E402
 
 
 def main():
@@ -13,9 +13,11 @@ def main():
         from PySide6.QtWidgets import (QApplication, QLabel, QPushButton,
                                        QVBoxLayout, QWidget)
     except ImportError:
-        print("Mew Settings needs PySide6. Install: "
-              "sudo apt install python3-pyside6.qtwidgets")
-        print("Or switch by command: mewos-theme violet-glass")
+        show_error_window(
+            "Mew Settings by Mewlith",
+            "Mew Settings needs PySide6. Install: "
+            "sudo apt install python3-pyside6.qtwidgets\n"
+            "Or switch by command: mewos-theme violet-glass")
         return 1
     app = QApplication(sys.argv); app.setApplicationName("mew-settings"); app.setDesktopFileName("mew-settings")
     win = QWidget(); win.setWindowTitle("Mew Settings by Mewlith")

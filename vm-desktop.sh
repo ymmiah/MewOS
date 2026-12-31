@@ -94,17 +94,24 @@ fi
 # Our apps (system-wide so dock entries resolve)
 sudo mkdir -p /opt/mewlith/files
 sudo install -m644 desktop/mew_theme.py desktop/mew_files.py \
-  desktop/mew_settings.py desktop/mewos_theme_apply.py /opt/mewlith/files/ \
+  desktop/mew_settings.py desktop/mewos_theme_apply.py \
+  desktop/automoto.py /opt/mewlith/files/ \
   && pass "Mew Files + central theme installed to /opt/mewlith/files" \
   || fail "Mew Files install failed"
-printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mew_files.py "$@"\n' | \
-  sudo tee /usr/local/bin/mew-files >/dev/null && sudo chmod +x /usr/local/bin/mew-files
-printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mew_settings.py "$@"\n' | \
-  sudo tee /usr/local/bin/mew-settings >/dev/null && sudo chmod +x /usr/local/bin/mew-settings
+# Launcher wrapper: a crash must show a window, never a silent click
+# (dock entries use Terminal=false, so stderr is invisible).
+make_launcher() {  # command-name  script.py  "Shown Name"
+  printf '#!/bin/sh\npython3 /opt/mewlith/files/%s "$@"\ncode=$?\nif [ "$code" -ne 0 ] && [ "$code" -lt 128 ]; then\n  exec /usr/local/bin/mewos-coming "%s could not start (code $code). Click it again after running bash vm-desktop.sh."\nfi\nexit "$code"\n' \
+    "$2" "$3" | sudo tee "/usr/local/bin/$1" >/dev/null \
+    && sudo chmod +x "/usr/local/bin/$1"
+}
+make_launcher mew-files mew_files.py "Mew Files"
+make_launcher mew-settings mew_settings.py "Mew Settings"
+make_launcher mewos-automoto automoto.py "AutoMoto"
 printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mewos_theme_apply.py "$@"\n' | \
   sudo tee /usr/local/bin/mewos-theme >/dev/null && sudo chmod +x /usr/local/bin/mewos-theme
 pass "Commands ready: mew-files, mew-settings, mewos-theme"
-sudo install -m755 desktop/automoto.py /usr/local/bin/mewos-automoto \
+[ -x /usr/local/bin/mewos-automoto ] \
   && pass "AutoMoto app installed" || fail "AutoMoto install failed"
 sudo install -m755 desktop/mewos-coming.sh /usr/local/bin/mewos-coming \
   && pass "Coming-soon window installed" || fail "Coming-soon install failed"

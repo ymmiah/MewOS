@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, "/opt/mewlith/files")
 try:
-    from mew_theme import load_theme, stylesheet, watch_paths
+    from mew_theme import load_theme, show_error_window, stylesheet, watch_paths
 except ImportError:  # installed layout fallback
     def load_theme():
         return {"label": "Midnight Line", "accent": "#8B5CF6"}
@@ -22,6 +22,9 @@ except ImportError:  # installed layout fallback
         return "QWidget{background:#0D1117;color:#F3F4F6;font-size:17px;}"
     def watch_paths():
         return []
+    def show_error_window(title, message):
+        print(f"{title}: {message}")
+        return False
 
 
 # ---------- file operations (tested logic, no GUI needed) ----------
@@ -122,9 +125,11 @@ def main(argv):
                                        QTreeWidget, QTreeWidgetItem, QVBoxLayout,
                                        QWidget)
     except ImportError:
-        print("Mew Files needs PySide6. Install: "
-              "sudo apt install python3-pyside6.qtwidgets")
-        print("Then run mew-files again. Nothing is faked.")
+        show_error_window(
+            "Mew Files by Mewlith",
+            "Mew Files needs PySide6. Install: "
+            "sudo apt install python3-pyside6.qtwidgets\n"
+            "Then click Mew Files again. Nothing is faked.")
         return 1
 
     app = QApplication(argv); app.setApplicationName("mew-files"); app.setDesktopFileName("mew-files")
@@ -168,7 +173,7 @@ def main(argv):
     grid = QListWidget()
     grid.setViewMode(QListWidget.IconMode)
     from PySide6.QtCore import QSize
-    grid.setIconSize(QSize(56, 56)); table.setIconSize(QSize(28, 28))
+    grid.setIconSize(QSize(56, 56))
     def mew_icon(name):
         icon = QIcon.fromTheme(name)
         if not icon.isNull():
@@ -184,6 +189,7 @@ def main(argv):
     grid.setResizeMode(QListWidget.Adjust)
     grid.setContextMenuPolicy(Qt.CustomContextMenu)
     table = QTreeWidget()
+    table.setIconSize(QSize(28, 28))
     table.setHeaderLabels(["Name", "Size", "Changed"])
     table.setContextMenuPolicy(Qt.CustomContextMenu)
     table.hide()
@@ -214,7 +220,7 @@ def main(argv):
             item = QListWidgetItem(icon, e['name'])
             item.setData(Qt.UserRole, str(e["path"]))
             grid.addItem(item)
-            row = QTreeWidgetItem([f"{icon}  {e['name']}",
+            row = QTreeWidgetItem([e["name"],
                                    "—" if e["is_dir"] else human_size(e["size"]),
                                    time.strftime("%d %b %Y",
                                                  time.localtime(e["mtime"]))])
