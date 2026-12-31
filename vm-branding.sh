@@ -59,7 +59,16 @@ fi
 # but present it as ours. The login theme also maps any stock session
 # name to Mew Combined, so nothing third-party shows in the selector.
 make_mew_session() { # make_mew_session <source.desktop> <dest.desktop> <display name>
-  local src="$1" dest="$2" display_name="$3" exec_line tryexec_line
+  local src="$1" dest="$2" display_name="$3" exec_line tryexec_line existing
+  # No duplicate: if another session already carries our name, keep only it.
+  for existing in "$(dirname "$dest")"/*.desktop; do
+    [ -f "$existing" ] || continue
+    [ "$existing" = "$dest" ] && continue
+    if grep -qx "Name=$display_name" "$existing"; then
+      pass "Login session already present: $display_name ($existing); no duplicate created"
+      return 0
+    fi
+  done
   exec_line="$(grep -m1 '^Exec=' "$src" || true)"
   tryexec_line="$(grep -m1 '^TryExec=' "$src" || true)"
   if [ -z "$exec_line" ]; then
@@ -86,6 +95,7 @@ make_mew_session() { # make_mew_session <source.desktop> <dest.desktop> <display
 WAYLAND_SRC=""
 for candidate in /usr/share/wayland-sessions/plasma.desktop \
                  /usr/share/wayland-sessions/*.desktop; do
+  case "$candidate" in */mewos.desktop) continue;; esac
   if [ -f "$candidate" ]; then WAYLAND_SRC="$candidate"; break; fi
 done
 if [ -n "$WAYLAND_SRC" ]; then
@@ -99,6 +109,7 @@ X11_SRC=""
 for candidate in /usr/share/xsessions/plasma.desktop \
                  /usr/share/xsessions/plasmax11.desktop \
                  /usr/share/xsessions/*.desktop; do
+  case "$candidate" in */mewos.desktop) continue;; esac
   if [ -f "$candidate" ]; then X11_SRC="$candidate"; break; fi
 done
 if [ -n "$X11_SRC" ]; then

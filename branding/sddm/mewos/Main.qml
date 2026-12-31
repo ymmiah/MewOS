@@ -86,7 +86,8 @@ Rectangle {
             spacing: 18
             ComboBox {
                 id: sessionBox
-                width: 300; height: 60
+                visible: false
+                width: 0; height: 0
                 model: (typeof sessionModel !== "undefined") ? sessionModel : null
                 textRole: "name"
                 currentIndex: root.sessionIndex
