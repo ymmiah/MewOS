@@ -49,6 +49,7 @@ def show_error_window(message):
 
 try:
     from PySide6.QtCore import QTimer
+    from PySide6.QtGui import QGuiApplication
     from PySide6.QtWidgets import (
         QApplication, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout,
         QLabel, QTextEdit, QLineEdit, QPushButton, QCheckBox,
@@ -121,8 +122,8 @@ lay.addWidget(status)
 row = QHBoxLayout()
 chat = QLineEdit()
 chat.setPlaceholderText(
-    "Ask locally — 2% of 100, time in Dhaka, find image cat, "
-    "search the web…")
+    "Ask locally — 15% tip on 80, time in Dhaka, and in Paris?, "
+    "find large videos, open youtube…")
 btn = QPushButton("Do it")
 row.addWidget(chat)
 row.addWidget(btn)
@@ -175,6 +176,39 @@ def run_task():
         subprocess.Popen(["xdg-open", action["url"]])
     elif action.get("type") == "open-tool":
         open_tool(action["tool"])
+    elif action.get("type") == "clipboard-copy":
+        QGuiApplication.clipboard().setText(action["text"])
+    elif action.get("type") == "clipboard-read":
+        status.append("Clipboard: " +
+                      (QGuiApplication.clipboard().text() or "(empty)"))
+    elif action.get("type") == "screenshot":
+        for cmd in (["spectacle", "-b", "-n"],
+                    ["gnome-screenshot"], ["scrot"]):
+            if shutil.which(cmd[0]):
+                subprocess.Popen(cmd)
+                break
+        else:
+            status.append("No screenshot tool found — nothing faked.")
+    elif action.get("type") in ("volume", "brightness"):
+        level, task = action.get("level"), action.get("task", "")
+        if action["type"] == "volume":
+            cmd = (["pactl", "set-sink-volume", "@DEFAULT_SINK@",
+                    f"{level}%"] if level is not None else
+                   ["pactl", "set-sink-mute", "@DEFAULT_SINK@", "toggle"]
+                   if "mute" in task else
+                   ["pactl", "set-sink-volume", "@DEFAULT_SINK@",
+                    "+5%" if any(x in task for x in ("up", "louder"))
+                    else "-5%"])
+        else:
+            cmd = (["brightnessctl", "set", f"{level}%"]
+                   if level is not None else
+                   ["brightnessctl", "set",
+                    "+10%" if any(x in task for x in ("up", "brighter"))
+                    else "10%-"])
+        if shutil.which(cmd[0]):
+            subprocess.Popen(cmd)
+        else:
+            status.append(f"{cmd[0]} not found — nothing faked.")
 
 
 btn.clicked.connect(run_task)

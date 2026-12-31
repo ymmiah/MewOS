@@ -141,4 +141,4 @@ def test_23_24_log_undo_approvals(tmp_path):
     r = ask("delete my photos", tmp_path)
     assert r["kind"] == "approval"
     assert "approval" in r["text"]
-    assert brain.CAPABILITIES and len(brain.CAPABILITIES) == 24
+    assert brain.CAPABILITIES and len(brain.CAPABILITIES) == 44
