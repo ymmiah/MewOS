@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Update Centre
+Comment=Module updates by Mewlith
+Icon=mew-updates
+Exec=/usr/local/bin/mewos-tool updates
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-updates
+StartupNotify=true
+Categories=Utility;

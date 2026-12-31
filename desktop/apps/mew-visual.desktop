@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Visual Studio
+Comment=Make pictures and videos by Mewlith
+Icon=mew-visual
+Exec=/usr/local/bin/mewos-tool visual
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-visual
+StartupNotify=true
+Categories=Utility;

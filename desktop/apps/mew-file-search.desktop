@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=File Search
+Comment=Find a file by name by Mewlith
+Icon=mew-file-search
+Exec=/usr/local/bin/mewos-tool file-search
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-file-search
+StartupNotify=true
+Categories=Utility;

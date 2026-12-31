@@ -12,6 +12,8 @@ need() { [ -f "$1" ] && pass "Found $1" || fail "Missing file: $1"; }
 echo "Mew Combined desktop — installing our dashboard, menu and dock"
 need desktop/mewos-midnight.colors
 need desktop/automoto.py
+need desktop/automoto_core.py
+need desktop/mew_tool.py
 need desktop/mew-combined.js
 need desktop/mew_files.py
 need desktop/mew_theme.py
@@ -95,7 +97,8 @@ fi
 sudo mkdir -p /opt/mewlith/files
 sudo install -m644 desktop/mew_theme.py desktop/mew_files.py \
   desktop/mew_settings.py desktop/mewos_theme_apply.py \
-  desktop/automoto.py /opt/mewlith/files/ \
+  desktop/automoto.py desktop/automoto_core.py desktop/mew_tool.py \
+  /opt/mewlith/files/ \
   && pass "Mew Files + central theme installed to /opt/mewlith/files" \
   || fail "Mew Files install failed"
 # Launcher wrapper: a crash must show a window, never a silent click
@@ -108,6 +111,7 @@ make_launcher() {  # command-name  script.py  "Shown Name"
 make_launcher mew-files mew_files.py "Mew Files"
 make_launcher mew-settings mew_settings.py "Mew Settings"
 make_launcher mewos-automoto automoto.py "AutoMoto"
+make_launcher mewos-tool mew_tool.py "Mewlith tool"
 printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mewos_theme_apply.py "$@"\n' | \
   sudo tee /usr/local/bin/mewos-theme >/dev/null && sudo chmod +x /usr/local/bin/mewos-theme
 pass "Commands ready: mew-files, mew-settings, mewos-theme"
@@ -118,12 +122,12 @@ sudo install -m755 desktop/mewos-coming.sh /usr/local/bin/mewos-coming \
 sudo install -m755 desktop/mew-media-launch.sh /usr/local/bin/mewos-media \
   && pass "Media launcher installed" || fail "Media launcher install failed"
 sudo chmod 755 /usr/local/bin/mew-files /usr/local/bin/mew-settings \
-  /usr/local/bin/mewos-theme /usr/local/bin/mewos-automoto \
+  /usr/local/bin/mewos-theme /usr/local/bin/mewos-automoto /usr/local/bin/mewos-tool \
   /usr/local/bin/mewos-coming /usr/local/bin/mewos-media
 for d in desktop/apps/*.desktop; do
   sudo cp "$d" /usr/share/applications/ && cp "$d" "$HOME/.local/share/applications/"
 done
-pass "Our app entries: Mew Files, MewPaw, Mew Media, Documents, Developer, AutoMoto, Mew Settings, Trash"
+pass "Launcher shortcuts for every tool: Documents, Visual, Developer, Mew Files, File Search, MewPaw, Web Search, Chat, Mew Media, AutoMoto, Mew Settings, Backup, Update Centre, Welcome, Trash"
 
 # Verify every launcher Exec exists and is executable (absolute paths,
 # Plasma session PATH cannot hide them). Exact PASS/FAIL per app.
@@ -158,16 +162,14 @@ cp desktop/mewos-desktop-actions.desktop \
    "$HOME/.local/share/kio/servicemenus/" 2>/dev/null \
   && pass "Desktop right-click actions ours: Mew Files, AutoMoto, Mew Settings" \
   || fail "Right-click actions copy failed"
-cp desktop/apps/mew-welcome.desktop "$HOME/Desktop/" 2>/dev/null || true
-cp desktop/apps/automoto.desktop "$HOME/Desktop/" 2>/dev/null || true
-cp desktop/apps/mew-files.desktop "$HOME/Desktop/" 2>/dev/null || true
+for d in desktop/apps/*.desktop; do cp "$d" "$HOME/Desktop/" 2>/dev/null || true; done
 chmod +x "$HOME/Desktop/"*.desktop 2>/dev/null || true
 # Remove stock desktop icons by shown name
 for f in "$HOME/Desktop/"*.desktop; do
   [ -f "$f" ] || continue
   if grep -qiE '^Name=.*(HOW-TO|Kubuntu|Ubuntu)' "$f"; then rm -f "$f"; fi
 done
-pass "Desktop cleaned, Welcome + AutoMoto shortcuts placed"
+pass "Desktop cleaned, every tool shortcut placed outside AutoMoto"
 # Stock welcome (orange W) off — ours is mew-welcome with mew-welcome icon
 mkdir -p "$HOME/.config/autostart"
 for w in org.kde.plasma-welcome plasma-welcome; do

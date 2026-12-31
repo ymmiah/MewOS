@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Backup
+Comment=Back up to your own cloud by Mewlith
+Icon=mew-backup
+Exec=/usr/local/bin/mewos-tool backup
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-backup
+StartupNotify=true
+Categories=Utility;

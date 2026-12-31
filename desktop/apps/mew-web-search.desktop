@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Web Search
+Comment=Search the web by Mewlith
+Icon=mew-web-search
+Exec=/usr/local/bin/mewos-tool web-search
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-web-search
+StartupNotify=true
+Categories=Utility;

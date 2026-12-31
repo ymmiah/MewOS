@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Chat
+Comment=Chat with AutoMoto by Mewlith
+Icon=mew-chat
+Exec=/usr/local/bin/mewos-tool chat
+TryExec=/usr/local/bin/mewos-tool
+Terminal=false
+StartupWMClass=mew-chat
+StartupNotify=true
+Categories=Utility;
