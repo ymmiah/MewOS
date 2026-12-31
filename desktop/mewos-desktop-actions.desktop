@@ -1,0 +1,26 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin,inode/directory
+MimeType=inode/directory;
+Actions=openMewFiles;openAutoMoto;mewSettings;changeWallpaper;
+X-KDE-Priority=TopLevel
+
+[Desktop Action openMewFiles]
+Name=Open Mew Files
+Icon=mewos-cat
+Exec=mew-files %U
+
+[Desktop Action openAutoMoto]
+Name=Ask AutoMoto
+Icon=mewos-cat
+Exec=mewos-automoto
+
+[Desktop Action mewSettings]
+Name=Mew Settings — theme and look
+Icon=mewos-cat
+Exec=mew-settings
+
+[Desktop Action changeWallpaper]
+Name=Change wallpaper
+Icon=mewos-cat
+Exec=mew-settings

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Mew Files
+Comment=Our file manager by Mewlith
+Exec=mew-files %U
+Icon=mewos-cat
+Terminal=false
+Categories=System;FileManager;
+MimeType=inode/directory;

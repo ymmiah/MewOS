@@ -13,6 +13,10 @@ echo "Mew Combined desktop — installing our dashboard, menu and dock"
 need desktop/mewos-midnight.colors
 need desktop/automoto.py
 need desktop/mew-combined.js
+need desktop/mew_files.py
+need desktop/mew_theme.py
+need desktop/mew_settings.py
+need desktop/mewos_theme_apply.py
 
 # Backup current Plasma config first (once per run, timestamped)
 BK="$HOME/.config/mewos-backup-$(date +%Y%m%d-%H%M%S)"
@@ -40,6 +44,15 @@ fi
 # Colour scheme + large text + window buttons
 cp desktop/mewos-midnight.colors "$HOME/.local/share/color-schemes/MewOSMidnight.colors" \
   && pass "Midnight colour scheme installed" || fail "Colour scheme copy failed"
+cp desktop/mewos-violet-glass.colors "$HOME/.local/share/color-schemes/MewOSVioletGlass.colors" 2>/dev/null || true
+cp desktop/mewos-mono-paw.colors "$HOME/.local/share/color-schemes/MewOSMonoPaw.colors" 2>/dev/null || true
+pass "All theme packs installed: Midnight Line, Violet Glass, Mono Paw"
+# Central theme config (one place, every app reads it live)
+mkdir -p "$HOME/.config/mewos"
+[ -f "$HOME/.config/mewos/theme.json" ] || \
+  printf '{\n  "pack": "midnight-line"\n}\n' > "$HOME/.config/mewos/theme.json"
+[ -f centre/tokens.css ] && cp centre/tokens.css "$HOME/.config/mewos/tokens.css" || true
+pass "Central theme config ready (change pack in Mew Settings)"
 KW=""; command -v kwriteconfig6 >/dev/null && KW=kwriteconfig6
 [ -z "$KW" ] && command -v kwriteconfig5 >/dev/null && KW=kwriteconfig5
 if [ -n "$KW" ]; then
@@ -56,7 +69,32 @@ fi
 command -v plasma-apply-colorscheme >/dev/null && \
   plasma-apply-colorscheme MewOSMidnight >/dev/null 2>&1 || true
 
-# AutoMoto + launchers (system-wide so dock entries resolve)
+# PySide6 for our apps (Mew Files, AutoMoto, Mew Settings)
+if python3 -c "import PySide6.QtWidgets" >/dev/null 2>&1; then
+  pass "PySide6 present for Mew Files"
+else
+  echo "Installing PySide6 for Mew Files (one time)..."
+  sudo apt-get update -qq && sudo apt-get install -y -qq \
+    python3-pyside6.qtwidgets python3-pyside6.qtgui python3-pyside6.qtcore \
+    >/dev/null 2>&1 || true
+  python3 -c "import PySide6.QtWidgets" >/dev/null 2>&1 \
+    && pass "PySide6 installed" \
+    || fail "PySide6 install failed — run: sudo apt install python3-pyside6.qtwidgets"
+fi
+
+# Our apps (system-wide so dock entries resolve)
+sudo mkdir -p /opt/mewlith/files
+sudo install -m644 desktop/mew_theme.py desktop/mew_files.py \
+  desktop/mew_settings.py desktop/mewos_theme_apply.py /opt/mewlith/files/ \
+  && pass "Mew Files + central theme installed to /opt/mewlith/files" \
+  || fail "Mew Files install failed"
+printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mew_files.py "$@"\n' | \
+  sudo tee /usr/local/bin/mew-files >/dev/null && sudo chmod +x /usr/local/bin/mew-files
+printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mew_settings.py "$@"\n' | \
+  sudo tee /usr/local/bin/mew-settings >/dev/null && sudo chmod +x /usr/local/bin/mew-settings
+printf '#!/bin/sh\nexec python3 /opt/mewlith/files/mewos_theme_apply.py "$@"\n' | \
+  sudo tee /usr/local/bin/mewos-theme >/dev/null && sudo chmod +x /usr/local/bin/mewos-theme
+pass "Commands ready: mew-files, mew-settings, mewos-theme"
 sudo install -m755 desktop/automoto.py /usr/local/bin/mewos-automoto \
   && pass "AutoMoto app installed" || fail "AutoMoto install failed"
 sudo install -m755 desktop/mewos-coming.sh /usr/local/bin/mewos-coming
@@ -64,9 +102,24 @@ sudo install -m755 desktop/mew-media-launch.sh /usr/local/bin/mewos-media
 for d in desktop/apps/*.desktop; do
   sudo cp "$d" /usr/share/applications/ && cp "$d" "$HOME/.local/share/applications/"
 done
-pass "Our app entries installed: AutoMoto, Media, MewPaw, Documents, Developer, Welcome"
+pass "Our app entries: Mew Files, MewPaw, Mew Media, Documents, Developer, AutoMoto, Mew Settings, Trash"
+# Mew Files is the default file manager everywhere
+mkdir -p "$HOME/.config"
+if command -v xdg-mime >/dev/null; then
+  xdg-mime default mew-files.desktop inode/directory 2>/dev/null || true
+fi
+grep -q "inode/directory=mew-files" "$HOME/.config/mimeapps.list" 2>/dev/null || \
+  printf '[Default Applications]\ninode/directory=mew-files.desktop\n' >> "$HOME/.config/mimeapps.list"
+pass "Mew Files set as default file manager"
+# Desktop right-click: our actions (Plasma menu frame stays, styled Midnight)
+mkdir -p "$HOME/.local/share/kio/servicemenus"
+cp desktop/mewos-desktop-actions.desktop \
+   "$HOME/.local/share/kio/servicemenus/" 2>/dev/null \
+  && pass "Desktop right-click actions ours: Mew Files, AutoMoto, Mew Settings" \
+  || fail "Right-click actions copy failed"
 cp desktop/apps/mew-welcome.desktop "$HOME/Desktop/" 2>/dev/null || true
 cp desktop/apps/automoto.desktop "$HOME/Desktop/" 2>/dev/null || true
+cp desktop/apps/mew-files.desktop "$HOME/Desktop/" 2>/dev/null || true
 chmod +x "$HOME/Desktop/"*.desktop 2>/dev/null || true
 # Remove stock desktop icons by shown name
 for f in "$HOME/Desktop/"*.desktop; do
@@ -99,8 +152,15 @@ else
   fail "qdbus not found — panels not created"
 fi
 
+# Apply central theme pack everywhere (desktop, dock, Files, Media)
+if command -v mewos-theme >/dev/null; then
+  mewos-theme && pass "Theme pack applied everywhere" \
+    || fail "Theme apply reported failures above"
+fi
+
 echo
 echo "Desktop result: $PASS passed, $FAIL failed, $((PASS + FAIL)) total."
 echo "Log out and back in to see Mew Combined everywhere."
+echo "Change look any time: Mew Settings, or mewos-theme violet-glass / mono-paw / midnight-line"
 echo "Restore old desktop: copy files back from $BK"
 [ "$FAIL" -eq 0 ]

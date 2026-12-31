@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Mew Settings
+Comment=Make MewOS yours
+Exec=mew-settings %U
+Icon=mewos-cat
+Terminal=false
+Categories=Settings;
